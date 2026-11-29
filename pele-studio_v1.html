@@ -1,0 +1,1281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Pele Mermaid Studio</title>
+
+  <!-- Google Fonts for Professional Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- Pele UMD/Global fallback over CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/pele/dist/global.js" defer></script>
+
+  <style>
+    * {
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #f8fafc;
+      overscroll-behavior: none;
+    }
+
+    /* Subtle dot-grid canvas background */
+    .canvas-grid {
+      background-color: #f1f5f9;
+      background-image: radial-gradient(#cbd5e1 1.25px, transparent 1.25px);
+      background-size: 22px 22px;
+    }
+
+    /* Touch & Pan viewport cursor rules */
+    #viewport {
+      touch-action: none;
+      cursor: grab;
+    }
+    #viewport.is-panning {
+      cursor: grabbing;
+    }
+
+    /* =====================================================================
+       PELE PROFESSIONAL LIGHT RENDERING STYLES (CSS Variables)
+       ===================================================================== */
+
+    /* 1. Clean Studio (Crisp Slate & Indigo - Default) */
+    .pele-style-studio {
+      --pele-bg: #ffffff;
+      --pele-fg: #0f172a;
+      --pele-muted: #64748b;
+      --pele-line: #475569;
+      --pele-surface: #f8fafc;
+      --pele-surface-alt: #f1f5f9;
+      --pele-border: #94a3b8;
+      --pele-accent: #4f46e5;
+      --pele-critical: #e11d48;
+      --pele-error: #dc2626;
+      --pele-font: 'Inter', system-ui, sans-serif;
+      --pele-font-mono: 'IBM Plex Mono', monospace;
+      --pele-radius: 8px;
+      --pele-title-weight: 600;
+      --pele-heading-weight: 600;
+      --pele-bold-weight: 600;
+      --pele-series-1: #4f46e5;
+      --pele-series-2: #0ea5e9;
+      --pele-series-3: #10b981;
+      --pele-series-4: #f59e0b;
+      --pele-series-5: #8b5cf6;
+      --pele-series-6: #ec4899;
+      --pele-series-7: #14b8a6;
+      --pele-series-8: #64748b;
+    }
+
+    /* 2. Executive Blueprint (Architectural Sky & Navy) */
+    .pele-style-blueprint {
+      --pele-bg: #ffffff;
+      --pele-fg: #0c4a6e;
+      --pele-muted: #0369a1;
+      --pele-line: #0284c7;
+      --pele-surface: #f0f9ff;
+      --pele-surface-alt: #e0f2fe;
+      --pele-border: #38bdf8;
+      --pele-accent: #0284c7;
+      --pele-critical: #ea580c;
+      --pele-error: #dc2626;
+      --pele-font: 'Plus Jakarta Sans', system-ui, sans-serif;
+      --pele-font-mono: 'IBM Plex Mono', monospace;
+      --pele-radius: 4px;
+      --pele-title-weight: 700;
+      --pele-heading-weight: 600;
+      --pele-bold-weight: 600;
+      --pele-series-1: #0284c7;
+      --pele-series-2: #2563eb;
+      --pele-series-3: #0d9488;
+      --pele-series-4: #4f46e5;
+      --pele-series-5: #0891b2;
+      --pele-series-6: #6366f1;
+      --pele-series-7: #059669;
+      --pele-series-8: #475569;
+    }
+
+    /* 3. Editorial Warm (Warm Paper & Literary Serif) */
+    .pele-style-editorial {
+      --pele-bg: #fffdf9;
+      --pele-fg: #292524;
+      --pele-muted: #78716c;
+      --pele-line: #57534e;
+      --pele-surface: #f5f2eb;
+      --pele-surface-alt: #ebe6dc;
+      --pele-border: #a8a29e;
+      --pele-accent: #c2410c;
+      --pele-critical: #b91c1c;
+      --pele-error: #b91c1c;
+      --pele-font: 'Newsreader', Georgia, serif;
+      --pele-font-mono: 'IBM Plex Mono', monospace;
+      --pele-radius: 6px;
+      --pele-title-weight: 600;
+      --pele-heading-weight: 600;
+      --pele-bold-weight: 600;
+      --pele-series-1: #c2410c;
+      --pele-series-2: #b45309;
+      --pele-series-3: #15803d;
+      --pele-series-4: #1d4ed8;
+      --pele-series-5: #7e22ce;
+      --pele-series-6: #be123c;
+      --pele-series-7: #0f766e;
+      --pele-series-8: #57534e;
+    }
+
+    /* 4. Minimal Monochrome (High-Contrast Ink for Docs & Print) */
+    .pele-style-minimal {
+      --pele-bg: #ffffff;
+      --pele-fg: #09090b;
+      --pele-muted: #52525b;
+      --pele-line: #18181b;
+      --pele-surface: #ffffff;
+      --pele-surface-alt: #f4f4f5;
+      --pele-border: #18181b;
+      --pele-accent: #18181b;
+      --pele-critical: #dc2626;
+      --pele-error: #dc2626;
+      --pele-font: 'Inter', system-ui, sans-serif;
+      --pele-font-mono: 'IBM Plex Mono', monospace;
+      --pele-radius: 0px;
+      --pele-title-weight: 700;
+      --pele-heading-weight: 600;
+      --pele-bold-weight: 600;
+      --pele-series-1: #18181b;
+      --pele-series-2: #3f3f46;
+      --pele-series-3: #52525b;
+      --pele-series-4: #71717a;
+      --pele-series-5: #a1a1aa;
+      --pele-series-6: #27272a;
+      --pele-series-7: #52525b;
+      --pele-series-8: #d4d4d8;
+    }
+
+    /* 5. Soft Emerald (Modern Product & Cloud Architecture) */
+    .pele-style-emerald {
+      --pele-bg: #ffffff;
+      --pele-fg: #064e3b;
+      --pele-muted: #047857;
+      --pele-line: #059669;
+      --pele-surface: #ecfdf5;
+      --pele-surface-alt: #d1fae5;
+      --pele-border: #34d399;
+      --pele-accent: #059669;
+      --pele-critical: #e11d48;
+      --pele-error: #dc2626;
+      --pele-font: 'Plus Jakarta Sans', system-ui, sans-serif;
+      --pele-font-mono: 'IBM Plex Mono', monospace;
+      --pele-radius: 12px;
+      --pele-title-weight: 600;
+      --pele-heading-weight: 600;
+      --pele-bold-weight: 600;
+      --pele-series-1: #059669;
+      --pele-series-2: #0d9488;
+      --pele-series-3: #0284c7;
+      --pele-series-4: #65a30d;
+      --pele-series-5: #0891b2;
+      --pele-series-6: #4f46e5;
+      --pele-series-7: #d97706;
+      --pele-series-8: #475569;
+    }
+
+    #diagramMount svg {
+      display: block;
+      max-width: none;
+      height: auto;
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    kbd {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
+    }
+  </style>
+</head>
+<body class="h-[100dvh] w-screen overflow-hidden flex flex-col select-none text-slate-800">
+
+  <!-- ======================= COMPACT TOP HEADER ======================= -->
+  <header class="h-12 bg-white/95 backdrop-blur border-b border-slate-200 px-2.5 sm:px-4 flex items-center justify-between gap-2 z-30 shrink-0 shadow-2xs">
+    <!-- Brand & Render Badge -->
+    <div class="flex items-center gap-2 min-w-0">
+      <div class="w-7 h-7 rounded-lg bg-indigo-600 text-white flex items-center justify-center shadow-xs shrink-0">
+        <i data-lucide="workflow" class="w-4 h-4"></i>
+      </div>
+      <span class="font-semibold text-sm tracking-tight text-slate-900 truncate hidden xs:inline">Pele Studio</span>
+      <span id="renderBadge" class="hidden lg:inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+        <span id="renderMetrics">Ready</span>
+      </span>
+    </div>
+
+    <!-- Center: 5 Professional Rendering Styles (Keys 1-5) -->
+    <div class="flex items-center gap-1 overflow-x-auto no-scrollbar py-1">
+      <button data-style="pele-style-studio" data-key="1" class="style-btn active-style flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium bg-indigo-50 text-indigo-700 border border-indigo-200 shrink-0 transition" title="Clean Studio Style (Shortcut: 1)">
+        <span class="w-2.5 h-2.5 rounded-full bg-indigo-600"></span>
+        <span>Studio</span>
+      </button>
+      <button data-style="pele-style-blueprint" data-key="2" class="style-btn flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium text-slate-600 hover:bg-slate-100 border border-transparent shrink-0 transition" title="Executive Blueprint Style (Shortcut: 2)">
+        <span class="w-2.5 h-2.5 rounded-full bg-sky-600"></span>
+        <span>Blueprint</span>
+      </button>
+      <button data-style="pele-style-editorial" data-key="3" class="style-btn flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium text-slate-600 hover:bg-slate-100 border border-transparent shrink-0 transition" title="Editorial Warm Serif Style (Shortcut: 3)">
+        <span class="w-2.5 h-2.5 rounded-full bg-orange-700"></span>
+        <span>Editorial</span>
+      </button>
+      <button data-style="pele-style-minimal" data-key="4" class="style-btn flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium text-slate-600 hover:bg-slate-100 border border-transparent shrink-0 transition" title="Minimal Monochrome Style (Shortcut: 4)">
+        <span class="w-2.5 h-2.5 rounded-full bg-zinc-900"></span>
+        <span>Minimal</span>
+      </button>
+      <button data-style="pele-style-emerald" data-key="5" class="style-btn flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium text-slate-600 hover:bg-slate-100 border border-transparent shrink-0 transition" title="Soft Emerald Style (Shortcut: 5)">
+        <span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span>
+        <span>Emerald</span>
+      </button>
+    </div>
+
+    <!-- Right Actions: Clear & New, Code Drawer, Export Dropdown, Shortcuts -->
+    <div class="flex items-center gap-1.5 shrink-0">
+      <button id="topClearBtn" class="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium text-rose-600 bg-rose-50 hover:bg-rose-100 border border-rose-200/80 transition" title="Clear Mermaid text and start a new diagram (Alt+N)">
+        <i data-lucide="file-plus-2" class="w-3.5 h-3.5"></i>
+        <span class="hidden sm:inline">Clear</span>
+      </button>
+
+      <button id="toggleDrawerBtn" class="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium text-white bg-indigo-600 hover:bg-indigo-700 shadow-2xs transition" title="Toggle Mermaid Code Editor (E)">
+        <i data-lucide="code-2" class="w-3.5 h-3.5"></i>
+        <span>Code</span>
+      </button>
+
+      <!-- Export Dropdown Trigger -->
+      <div class="relative">
+        <button id="exportMenuBtn" class="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-700 hover:text-slate-900 bg-slate-100 hover:bg-slate-200/80 border border-slate-200 transition" title="Export Diagram (SVG, PNG, Clipboard, MMD)">
+          <i data-lucide="download" class="w-3.5 h-3.5"></i>
+          <span class="hidden md:inline">Export</span>
+          <i data-lucide="chevron-down" class="w-3 h-3 opacity-70"></i>
+        </button>
+
+        <!-- Export Popover Menu -->
+        <div id="exportDropdown" class="hidden absolute right-0 mt-2 w-56 rounded-xl bg-white shadow-xl border border-slate-200 py-1.5 z-50">
+          <div class="px-3 py-1 text-[10px] font-semibold uppercase tracking-wider text-slate-400">Export Format</div>
+          <button id="exportSvgBtn" class="w-full px-3 py-2 text-left text-xs text-slate-700 hover:bg-slate-50 flex items-center justify-between">
+            <span class="flex items-center gap-2 font-medium">
+              <i data-lucide="file-code" class="w-4 h-4 text-indigo-600"></i>
+              SVG Vector
+            </span>
+            <span class="text-[10px] text-slate-400 font-mono">.svg</span>
+          </button>
+          <button id="exportPng2xBtn" class="w-full px-3 py-2 text-left text-xs text-slate-700 hover:bg-slate-50 flex items-center justify-between">
+            <span class="flex items-center gap-2 font-medium">
+              <i data-lucide="image" class="w-4 h-4 text-emerald-600"></i>
+              PNG Image (2x HD)
+            </span>
+            <span class="text-[10px] text-slate-400 font-mono">.png</span>
+          </button>
+          <button id="exportPng4xBtn" class="w-full px-3 py-2 text-left text-xs text-slate-700 hover:bg-slate-50 flex items-center justify-between">
+            <span class="flex items-center gap-2 font-medium">
+              <i data-lucide="sparkles" class="w-4 h-4 text-sky-600"></i>
+              PNG Print (4x Ultra)
+            </span>
+            <span class="text-[10px] text-slate-400 font-mono">.png</span>
+          </button>
+          <div class="my-1 border-t border-slate-100"></div>
+          <button id="copyPngBtn" class="w-full px-3 py-2 text-left text-xs text-slate-700 hover:bg-slate-50 flex items-center justify-between">
+            <span class="flex items-center gap-2 font-medium">
+              <i data-lucide="clipboard-check" class="w-4 h-4 text-amber-600"></i>
+              Copy PNG to Clipboard
+            </span>
+            <span class="text-[10px] text-slate-400">Paste</span>
+          </button>
+          <button id="exportMmdBtn" class="w-full px-3 py-2 text-left text-xs text-slate-700 hover:bg-slate-50 flex items-center justify-between">
+            <span class="flex items-center gap-2 font-medium">
+              <i data-lucide="file-text" class="w-4 h-4 text-slate-600"></i>
+              Mermaid Source
+            </span>
+            <span class="text-[10px] text-slate-400 font-mono">.mmd</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Keyboard Shortcuts Help Button -->
+      <button id="shortcutsBtn" class="hidden sm:flex p-1.5 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100 border border-slate-200 transition" title="Keyboard Shortcuts & Touch Gestures (?)">
+        <i data-lucide="keyboard" class="w-4 h-4"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- ======================= MAXIMIZED PAN & ZOOM VIEWPORT ======================= -->
+  <main id="viewport" class="relative flex-1 w-full h-full overflow-hidden canvas-grid flex items-center justify-center">
+
+    <!-- Pan & Zoom Transform Stage -->
+    <div id="panZoomStage" class="origin-center will-change-transform transition-none">
+      <!-- Diagram Surface Card -->
+      <div id="diagramSurface" class="pele-style-studio relative bg-white rounded-2xl shadow-md border border-slate-200/90 p-5 sm:p-8 transition-colors duration-150" style="background-color: var(--pele-bg);">
+        <!-- Pele Mount Target -->
+        <div id="diagramMount" class="flex items-center justify-center"></div>
+
+        <!-- Empty State (shown when cleared) -->
+        <div id="emptyState" class="hidden py-12 px-6 text-center max-w-sm">
+          <div class="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center mx-auto mb-3">
+            <i data-lucide="sparkles" class="w-6 h-6"></i>
+          </div>
+          <h2 class="text-base font-semibold text-slate-800">Canvas Cleared &amp; Ready</h2>
+          <p class="text-xs text-slate-500 mt-1 mb-4">
+            Paste or write your new Mermaid diagram syntax in the editor drawer below, or pick a template.
+          </p>
+          <button id="emptyOpenEditorBtn" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-medium bg-indigo-600 text-white hover:bg-indigo-700 transition shadow-xs">
+            <i data-lucide="pen-line" class="w-3.5 h-3.5"></i>
+            <span>Write Mermaid Diagram</span>
+          </button>
+        </div>
+
+        <!-- Error Banner -->
+        <div id="errorBanner" class="hidden mt-3 p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-mono whitespace-pre-wrap max-w-lg"></div>
+      </div>
+    </div>
+
+    <!-- Toast Notification Banner -->
+    <div id="toastBanner" class="pointer-events-none fixed top-16 left-1/2 -translate-x-1/2 z-50 opacity-0 -translate-y-2 transition-all duration-200 bg-slate-900 text-white text-xs font-medium px-3.5 py-2 rounded-full shadow-lg flex items-center gap-2">
+      <i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-emerald-400"></i>
+      <span id="toastText">Saved</span>
+    </div>
+
+    <!-- Touch / Gesture Hint Pill (Bottom-Left) -->
+    <div class="hidden md:flex fixed bottom-3 left-3 z-20 items-center gap-2 bg-white/90 backdrop-blur border border-slate-200/90 shadow-xs rounded-xl px-3 py-1.5 text-[11px] text-slate-500">
+      <span><strong class="text-slate-700">Drag</strong> to pan</span>
+      <span>·</span>
+      <span><strong class="text-slate-700">Scroll / Pinch</strong> to zoom</span>
+      <span>·</span>
+      <span>Press <kbd class="px-1 py-0.5 bg-slate-100 rounded border border-slate-200 text-slate-700">?</kbd> for shortcuts</span>
+    </div>
+
+    <!-- Floating Bottom-Right Viewport Controls -->
+    <div class="fixed bottom-3 right-3 z-20 flex items-center gap-1 bg-white/95 backdrop-blur border border-slate-200/90 shadow-md rounded-xl p-1">
+      <button id="autoDirBtn" class="flex items-center gap-1 px-2 py-1.5 rounded-lg text-[11px] font-medium bg-indigo-50 text-indigo-700 border border-indigo-200/80 transition" title="Automatically reflow wide LR diagrams to TD on narrow mobile screens (<640px)">
+        <i data-lucide="smartphone" class="w-3.5 h-3.5"></i>
+        <span class="hidden sm:inline">Mobile Reflow: ON</span>
+      </button>
+      <div class="h-4 w-px bg-slate-200 mx-0.5"></div>
+      <button id="zoomOutBtn" class="p-1.5 rounded-lg text-slate-600 hover:bg-slate-100 transition" title="Zoom Out (-)">
+        <i data-lucide="minus" class="w-3.5 h-3.5"></i>
+      </button>
+      <button id="zoomResetBtn" class="px-2 py-1 rounded-lg text-[11px] font-mono font-medium text-slate-700 hover:bg-slate-100 transition" title="Reset Zoom & Center (0 or Double-Tap)">
+        100%
+      </button>
+      <button id="zoomInBtn" class="p-1.5 rounded-lg text-slate-600 hover:bg-slate-100 transition" title="Zoom In (+)">
+        <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+      </button>
+      <button id="fitViewBtn" class="p-1.5 rounded-lg text-slate-600 hover:bg-slate-100 transition" title="Fit Diagram to Screen (F)">
+        <i data-lucide="maximize-2" class="w-3.5 h-3.5"></i>
+      </button>
+    </div>
+  </main>
+
+  <!-- ======================= COLLAPSIBLE MERMAID EDITOR DRAWER ======================= -->
+  <section id="editorDrawer" class="fixed inset-x-0 bottom-0 z-40 transform translate-y-full transition-transform duration-200 ease-out bg-white border-t border-slate-200 shadow-2xl rounded-t-2xl max-h-[82dvh] flex flex-col">
+    <!-- Drawer Header -->
+    <div class="px-3 sm:px-5 py-2.5 border-b border-slate-100 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 overflow-x-auto no-scrollbar">
+        <span class="text-xs font-semibold text-slate-800 flex items-center gap-1.5 shrink-0">
+          <i data-lucide="terminal" class="w-3.5 h-3.5 text-indigo-600"></i>
+          Mermaid Syntax
+        </span>
+
+        <!-- Sample Presets -->
+        <div class="flex items-center gap-1 pl-2 border-l border-slate-200">
+          <button data-sample="architecture" class="sample-btn px-2 py-1 rounded-md text-[11px] font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 shrink-0 transition">
+            Flowchart
+          </button>
+          <button data-sample="sequence" class="sample-btn px-2 py-1 rounded-md text-[11px] font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 shrink-0 transition">
+            Sequence
+          </button>
+          <button data-sample="state" class="sample-btn px-2 py-1 rounded-md text-[11px] font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 shrink-0 transition">
+            State
+          </button>
+          <button data-sample="er" class="sample-btn px-2 py-1 rounded-md text-[11px] font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 shrink-0 transition">
+            ER Diagram
+          </button>
+        </div>
+      </div>
+
+      <!-- Editor Header Actions: Clear, Paste, Done -->
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="drawerClearBtn" class="flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium text-rose-600 bg-rose-50 hover:bg-rose-100 border border-rose-200/80 transition" title="Clear Mermaid text before adding new diagram">
+          <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+          <span>Clear Text</span>
+        </button>
+
+        <button id="pasteBtn" class="flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 transition" title="Paste from Clipboard">
+          <i data-lucide="clipboard-paste" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">Paste</span>
+        </button>
+
+        <button id="closeDrawerBtn" class="flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-900 text-white hover:bg-slate-800 transition" title="Minimize Editor (Esc)">
+          <i data-lucide="chevron-down" class="w-3.5 h-3.5"></i>
+          <span>Done</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Textarea Container -->
+    <div class="p-3 sm:p-4 flex-1 flex flex-col min-h-[210px] sm:min-h-[250px] bg-slate-50/60">
+      <textarea
+        id="mermaidInput"
+        spellcheck="false"
+        autocapitalize="off"
+        autocomplete="off"
+        placeholder="Paste or type your Mermaid diagram syntax here... (e.g. flowchart LR, sequenceDiagram, stateDiagram-v2)"
+        class="w-full flex-1 resize-none rounded-xl border border-slate-200 bg-white p-3 font-mono text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 leading-relaxed select-text"
+      ></textarea>
+      <div class="mt-2 flex items-center justify-between text-[11px] text-slate-500">
+        <span id="charCount">0 characters</span>
+        <span>Press <kbd class="px-1.5 py-0.5 bg-white rounded border border-slate-200">Esc</kbd> to view full screen</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================= KEYBOARD SHORTCUTS & TOUCH MODAL ======================= -->
+  <div id="shortcutsModal" class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-md w-full overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between">
+        <h3 class="text-sm font-semibold text-slate-900 flex items-center gap-2">
+          <i data-lucide="keyboard" class="w-4 h-4 text-indigo-600"></i>
+          Keyboard Shortcuts &amp; Touch Controls
+        </h3>
+        <button id="closeShortcutsBtn" class="p-1 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="p-5 space-y-4 text-xs text-slate-600 max-h-[75vh] overflow-y-auto">
+        <div>
+          <h4 class="font-semibold text-slate-900 uppercase tracking-wider text-[10px] mb-2">Canvas &amp; Navigation</h4>
+          <div class="space-y-1.5">
+            <div class="flex justify-between"><span>Zoom In / Out</span><span><kbd class="px-1.5 py-0.5 bg-slate-100 border rounded">+</kbd> / <kbd class="px-1.5 py-0.5 bg-slate-100 border rounded">-</kbd></span></div>
+            <div class="flex justify-between"><span>Reset Zoom (100%)</span><kbd class="px-1.5 py-0.5 bg-slate-100 border rounded">0</kbd></div>
+            <div class="flex justify-between"><span>Fit Diagram to Screen</span><kbd class="px-1.5 py-0.5 bg-slate-100 border rounded">F</kbd></div>
+            <div class="flex justify-between"><span>Pan Canvas</span><kbd class="px-1.5 py-0.5 bg-slate-100 border rounded">Arrow Keys</kbd></div>
+          </div>
+        </div>
+
+        <div>
+          <h4 class="font-semibold text-slate-900 uppercase tracking-wider text-[10px] mb-2">Editor &amp; Styles</h4>
+          <div class="space-y-1.5">
+            <div class="flex justify-between"><span>Toggle Code Editor</span><span><kbd class="px-1.5 py-0.5 bg-slate-100 border rounded">E</kbd> or <kbd class="px-1.5 py-0.5 bg-slate-100 border rounded">Ctrl+E</kbd></span></div>
+            <div class="flex justify-between"><span>Clear &amp; Start New Diagram</span><kbd class="px-1.5 py-0.5 bg-slate-100 border rounded">Alt+N</kbd></div>
+            <div class="flex justify-between"><span>Switch Rendering Style</span><span><kbd class="px-1.5 py-0.5 bg-slate-100 border rounded">1</kbd> – <kbd class="px-1.5 py-0.5 bg-slate-100 border rounded">5</kbd></span></div>
+            <div class="flex justify-between"><span>Export SVG</span><kbd class="px-1.5 py-0.5 bg-slate-100 border rounded">Ctrl/Cmd+S</kbd></div>
+          </div>
+        </div>
+
+        <div>
+          <h4 class="font-semibold text-slate-900 uppercase tracking-wider text-[10px] mb-2">Touch Gestures (Mobile &amp; Tablet)</h4>
+          <ul class="space-y-1 text-slate-600 list-disc list-inside">
+            <li><strong>1-Finger Drag</strong>: Pan smoothly across the diagram</li>
+            <li><strong>2-Finger Pinch</strong>: Zoom in or out around your fingers</li>
+            <li><strong>Double-Tap</strong>: Fit &amp; re-center the diagram</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================= APPLICATION SCRIPT ======================= -->
+  <script type="module">
+    lucide.createIcons();
+
+    // Load Pele via ESM CDN with fallback to global window.pele
+    let peleLib = window.pele || null;
+    try {
+      peleLib = await import('https://cdn.jsdelivr.net/npm/pele/+esm');
+    } catch (err) {
+      console.warn('ESM import fallback to window.pele:', err);
+      peleLib = window.pele;
+    }
+
+    // Starter Mermaid templates
+    const SAMPLES = {
+      architecture: `flowchart LR
+  subgraph Client["Client Apps"]
+    Mobile["Mobile App"]
+    Web["Web Portal"]
+  end
+
+  subgraph Edge["API Gateway & Auth"]
+    GW["Edge Router"]
+    Auth{"JWT Valid?"}
+  end
+
+  subgraph Core["Core Microservices"]
+    Order["Order Service"]
+    Billing["Billing Engine"]
+    Queue[("Event Stream")]
+  end
+
+  Mobile --> GW
+  Web --> GW
+  GW --> Auth
+  Auth -- "Verified" --> Order
+  Auth -- "Rejected" --> Reject["401 Unauthorized"]
+  Order --> Billing
+  Billing --> Queue`,
+
+      sequence: `sequenceDiagram
+  autonumber
+  actor User as Mobile User
+  participant App as Client UI
+  participant API as Payment API
+  participant Ledger as Core Ledger
+
+  User->>App: Tap "Confirm Order"
+  App->>API: POST /v1/checkout
+  activate API
+  API->>Ledger: Reserve Funds
+  Ledger-->>API: Reservation OK
+  API-->>App: 200 Payment Confirmed
+  deactivate API
+  App-->>User: Display Receipt`,
+
+      state: `stateDiagram-v2
+  direction LR
+  [*] --> Draft
+  Draft --> InReview : Submit
+  InReview --> Approved : Sign-off
+  InReview --> Draft : Request Changes
+  Approved --> Published : Deploy
+  Published --> [*]`,
+
+      er: `erDiagram
+  CUSTOMER ||--o{ ORDER : places
+  ORDER ||--|{ LINE_ITEM : contains
+  PRODUCT ||--o{ LINE_ITEM : includes
+  CUSTOMER {
+    string id PK
+    string full_name
+    string email
+  }
+  ORDER {
+    string order_id PK
+    date created_at
+    string status
+  }`
+    };
+
+    // DOM References
+    const viewport = document.getElementById('viewport');
+    const panZoomStage = document.getElementById('panZoomStage');
+    const diagramSurface = document.getElementById('diagramSurface');
+    const diagramMount = document.getElementById('diagramMount');
+    const emptyState = document.getElementById('emptyState');
+    const errorBanner = document.getElementById('errorBanner');
+    const mermaidInput = document.getElementById('mermaidInput');
+    const charCount = document.getElementById('charCount');
+    const renderMetrics = document.getElementById('renderMetrics');
+    const toastBanner = document.getElementById('toastBanner');
+    const toastText = document.getElementById('toastText');
+
+    const editorDrawer = document.getElementById('editorDrawer');
+    const toggleDrawerBtn = document.getElementById('toggleDrawerBtn');
+    const closeDrawerBtn = document.getElementById('closeDrawerBtn');
+    const topClearBtn = document.getElementById('topClearBtn');
+    const drawerClearBtn = document.getElementById('drawerClearBtn');
+    const emptyOpenEditorBtn = document.getElementById('emptyOpenEditorBtn');
+    const pasteBtn = document.getElementById('pasteBtn');
+
+    const exportMenuBtn = document.getElementById('exportMenuBtn');
+    const exportDropdown = document.getElementById('exportDropdown');
+    const exportSvgBtn = document.getElementById('exportSvgBtn');
+    const exportPng2xBtn = document.getElementById('exportPng2xBtn');
+    const exportPng4xBtn = document.getElementById('exportPng4xBtn');
+    const copyPngBtn = document.getElementById('copyPngBtn');
+    const exportMmdBtn = document.getElementById('exportMmdBtn');
+
+    const shortcutsBtn = document.getElementById('shortcutsBtn');
+    const shortcutsModal = document.getElementById('shortcutsModal');
+    const closeShortcutsBtn = document.getElementById('closeShortcutsBtn');
+
+    const autoDirBtn = document.getElementById('autoDirBtn');
+    const zoomInBtn = document.getElementById('zoomInBtn');
+    const zoomOutBtn = document.getElementById('zoomOutBtn');
+    const zoomResetBtn = document.getElementById('zoomResetBtn');
+    const fitViewBtn = document.getElementById('fitViewBtn');
+
+    // Application State
+    let currentStyle = 'pele-style-studio';
+    let autoDirection = true;
+    let mountedInstance = null;
+    let isDrawerOpen = false;
+
+    // Pan & Zoom State
+    let scale = 1;
+    let panX = 0;
+    let panY = 0;
+    const MIN_SCALE = 0.25;
+    const MAX_SCALE = 4.0;
+
+    // Toast Notification Helper
+    let toastTimeout = null;
+    function showToast(message) {
+      toastText.textContent = message;
+      toastBanner.classList.remove('opacity-0', '-translate-y-2');
+      toastBanner.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toastBanner.classList.add('opacity-0', '-translate-y-2');
+        toastBanner.classList.remove('opacity-100', 'translate-y-0');
+      }, 2200);
+    }
+
+    // =========================================================================
+    // PAN & ZOOM ENGINE (Mouse + Multi-Touch Pinch/Pan + Double-Tap)
+    // =========================================================================
+    function updateStageTransform() {
+      panZoomStage.style.transform = `translate3d(${panX}px, ${panY}px, 0) scale(${scale})`;
+      zoomResetBtn.textContent = `${Math.round(scale * 100)}%`;
+    }
+
+    function zoomAtPoint(newScale, clientX, clientY) {
+      const clampedScale = Math.min(MAX_SCALE, Math.max(MIN_SCALE, newScale));
+      const rect = viewport.getBoundingClientRect();
+      const centerX = rect.left + rect.width / 2;
+      const centerY = rect.top + rect.height / 2;
+
+      // Keep cursor/pinch focal point stationary while scaling
+      const offsetX = clientX - centerX;
+      const offsetY = clientY - centerY;
+      const ratio = clampedScale / scale;
+
+      panX = offsetX - (offsetX - panX) * ratio;
+      panY = offsetY - (offsetY - panY) * ratio;
+      scale = clampedScale;
+      updateStageTransform();
+    }
+
+    function resetView() {
+      scale = 1;
+      panX = 0;
+      panY = 0;
+      updateStageTransform();
+    }
+
+    function fitToScreen() {
+      const svgEl = diagramMount.querySelector('svg');
+      if (!svgEl) {
+        resetView();
+        return;
+      }
+      const vRect = viewport.getBoundingClientRect();
+      const sWidth = diagramSurface.offsetWidth || 600;
+      const sHeight = diagramSurface.offsetHeight || 400;
+      const padding = 48;
+      const fitScale = Math.min(
+        (vRect.width - padding) / sWidth,
+        (vRect.height - padding) / sHeight,
+        1.5
+      );
+      scale = Math.max(MIN_SCALE, Number(fitScale.toFixed(2)));
+      panX = 0;
+      panY = 0;
+      updateStageTransform();
+    }
+
+    // Mouse Drag Panning
+    let isMousePanning = false;
+    let startMouseX = 0;
+    let startMouseY = 0;
+
+    viewport.addEventListener('mousedown', (e) => {
+      if (e.button !== 0 || e.target.closest('button')) return;
+      isMousePanning = true;
+      startMouseX = e.clientX - panX;
+      startMouseY = e.clientY - panY;
+      viewport.classList.add('is-panning');
+    });
+
+    window.addEventListener('mousemove', (e) => {
+      if (!isMousePanning) return;
+      panX = e.clientX - startMouseX;
+      panY = e.clientY - startMouseY;
+      updateStageTransform();
+    });
+
+    window.addEventListener('mouseup', () => {
+      isMousePanning = false;
+      viewport.classList.remove('is-panning');
+    });
+
+    // Mouse Wheel Zoom
+    viewport.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      const zoomFactor = e.deltaY < 0 ? 1.1 : 0.9;
+      zoomAtPoint(scale * zoomFactor, e.clientX, e.clientY);
+    }, { passive: false });
+
+    // Double-Click to Fit/Reset
+    viewport.addEventListener('dblclick', (e) => {
+      if (e.target.closest('button')) return;
+      fitToScreen();
+    });
+
+    // Touch Gestures: 1-Finger Pan, 2-Finger Pinch-to-Zoom, Double-Tap
+    let touchMode = null; // 'pan' | 'pinch'
+    let startTouchX = 0;
+    let startTouchY = 0;
+    let initialPinchDist = 0;
+    let initialPinchScale = 1;
+    let lastTapTime = 0;
+
+    function getTouchDistance(t1, t2) {
+      return Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
+    }
+
+    function getTouchMidpoint(t1, t2) {
+      return {
+        x: (t1.clientX + t2.clientX) / 2,
+        y: (t1.clientY + t2.clientY) / 2
+      };
+    }
+
+    viewport.addEventListener('touchstart', (e) => {
+      if (e.target.closest('button')) return;
+
+      if (e.touches.length === 1) {
+        // Detect double-tap
+        const now = Date.now();
+        if (now - lastTapTime < 280) {
+          e.preventDefault();
+          fitToScreen();
+          lastTapTime = 0;
+          return;
+        }
+        lastTapTime = now;
+
+        touchMode = 'pan';
+        startTouchX = e.touches[0].clientX - panX;
+        startTouchY = e.touches[0].clientY - panY;
+      } else if (e.touches.length === 2) {
+        e.preventDefault();
+        touchMode = 'pinch';
+        initialPinchDist = getTouchDistance(e.touches[0], e.touches[1]);
+        initialPinchScale = scale;
+      }
+    }, { passive: false });
+
+    viewport.addEventListener('touchmove', (e) => {
+      if (!touchMode) return;
+      e.preventDefault();
+
+      if (touchMode === 'pan' && e.touches.length === 1) {
+        panX = e.touches[0].clientX - startTouchX;
+        panY = e.touches[0].clientY - startTouchY;
+        updateStageTransform();
+      } else if (touchMode === 'pinch' && e.touches.length === 2) {
+        const dist = getTouchDistance(e.touches[0], e.touches[1]);
+        const mid = getTouchMidpoint(e.touches[0], e.touches[1]);
+        if (initialPinchDist > 0) {
+          const nextScale = initialPinchScale * (dist / initialPinchDist);
+          zoomAtPoint(nextScale, mid.x, mid.y);
+        }
+      }
+    }, { passive: false });
+
+    viewport.addEventListener('touchend', (e) => {
+      if (e.touches.length === 0) {
+        touchMode = null;
+      } else if (e.touches.length === 1) {
+        touchMode = 'pan';
+        startTouchX = e.touches[0].clientX - panX;
+        startTouchY = e.touches[0].clientY - panY;
+      }
+    });
+
+    // Zoom Toolbar Buttons
+    zoomInBtn.addEventListener('click', () => {
+      const rect = viewport.getBoundingClientRect();
+      zoomAtPoint(scale + 0.2, rect.left + rect.width / 2, rect.top + rect.height / 2);
+    });
+    zoomOutBtn.addEventListener('click', () => {
+      const rect = viewport.getBoundingClientRect();
+      zoomAtPoint(scale - 0.2, rect.left + rect.width / 2, rect.top + rect.height / 2);
+    });
+    zoomResetBtn.addEventListener('click', resetView);
+    fitViewBtn.addEventListener('click', fitToScreen);
+
+    // =========================================================================
+    // PELE DIAGRAM RENDERING
+    // =========================================================================
+    function renderDiagram() {
+      const code = mermaidInput.value.trim();
+      charCount.textContent = `${mermaidInput.value.length.toLocaleString()} characters`;
+
+      if (!code) {
+        if (mountedInstance && typeof mountedInstance.destroy === 'function') {
+          mountedInstance.destroy();
+          mountedInstance = null;
+        }
+        diagramMount.innerHTML = '';
+        diagramMount.classList.add('hidden');
+        emptyState.classList.remove('hidden');
+        errorBanner.classList.add('hidden');
+        renderMetrics.textContent = 'Cleared';
+        resetView();
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+      diagramMount.classList.remove('hidden');
+
+      if (!peleLib) {
+        errorBanner.textContent = 'Pele library is still loading from CDN...';
+        errorBanner.classList.remove('hidden');
+        return;
+      }
+
+      const startTime = performance.now();
+
+      try {
+        if (mountedInstance && typeof mountedInstance.destroy === 'function') {
+          mountedInstance.destroy();
+          mountedInstance = null;
+        }
+
+        // Responsive maxWidth for mobile vs desktop
+        const targetWidth = window.innerWidth < 640
+          ? Math.max(280, window.innerWidth - 48)
+          : undefined;
+
+        if (typeof peleLib.render === 'function') {
+          const { svg } = peleLib.render(code, {
+            maxWidth: targetWidth,
+            autoDirection: autoDirection,
+            directionBreakpoint: 640
+          });
+          diagramMount.innerHTML = svg;
+        } else if (typeof peleLib.mount === 'function') {
+          mountedInstance = peleLib.mount(diagramMount, code, {
+            autoDirection: autoDirection,
+            directionBreakpoint: 640
+          });
+        }
+
+        const elapsed = (performance.now() - startTime).toFixed(2);
+        const typeLabel = typeof peleLib.detectType === 'function' ? (peleLib.detectType(code) || 'diagram') : 'diagram';
+        renderMetrics.textContent = `${typeLabel} · ${elapsed} ms`;
+        errorBanner.classList.add('hidden');
+      } catch (err) {
+        errorBanner.textContent = err?.message || String(err);
+        errorBanner.classList.remove('hidden');
+        renderMetrics.textContent = 'Syntax issue';
+      }
+    }
+
+    // Re-render on mobile orientation change
+    window.addEventListener('resize', () => {
+      renderDiagram();
+    });
+
+    // =========================================================================
+    // STYLE SWITCHING, CLEAR & DRAWER CONTROLS
+    // =========================================================================
+    const styleButtons = document.querySelectorAll('.style-btn');
+
+    function activateStyle(nextStyle) {
+      diagramSurface.classList.remove(currentStyle);
+      diagramSurface.classList.add(nextStyle);
+      currentStyle = nextStyle;
+
+      styleButtons.forEach((b) => {
+        const isMatch = b.getAttribute('data-style') === nextStyle;
+        b.className = isMatch
+          ? 'style-btn active-style flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium bg-indigo-50 text-indigo-700 border border-indigo-200 shrink-0 transition'
+          : 'style-btn flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium text-slate-600 hover:bg-slate-100 border border-transparent shrink-0 transition';
+      });
+
+      renderDiagram();
+    }
+
+    styleButtons.forEach((btn) => {
+      btn.addEventListener('click', () => activateStyle(btn.getAttribute('data-style')));
+    });
+
+    function setDrawerOpen(open) {
+      isDrawerOpen = open;
+      editorDrawer.classList.toggle('translate-y-full', !open);
+    }
+
+    function clearAndStartNew() {
+      mermaidInput.value = '';
+      renderDiagram();
+      setDrawerOpen(true);
+      setTimeout(() => mermaidInput.focus(), 120);
+      showToast('Canvas cleared — ready for new diagram');
+    }
+
+    topClearBtn.addEventListener('click', clearAndStartNew);
+    drawerClearBtn.addEventListener('click', clearAndStartNew);
+    emptyOpenEditorBtn.addEventListener('click', () => {
+      setDrawerOpen(true);
+      setTimeout(() => mermaidInput.focus(), 120);
+    });
+    toggleDrawerBtn.addEventListener('click', () => setDrawerOpen(!isDrawerOpen));
+    closeDrawerBtn.addEventListener('click', () => setDrawerOpen(false));
+
+    pasteBtn.addEventListener('click', async () => {
+      try {
+        const clipText = await navigator.clipboard.readText();
+        if (clipText) {
+          mermaidInput.value = clipText;
+          renderDiagram();
+          showToast('Mermaid code pasted');
+        }
+      } catch {
+        mermaidInput.focus();
+      }
+    });
+
+    document.querySelectorAll('.sample-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const key = btn.getAttribute('data-sample');
+        if (SAMPLES[key]) {
+          mermaidInput.value = SAMPLES[key];
+          renderDiagram();
+          fitToScreen();
+        }
+      });
+    });
+
+    mermaidInput.addEventListener('input', renderDiagram);
+
+    // Mobile Auto-Direction Toggle
+    autoDirBtn.addEventListener('click', () => {
+      autoDirection = !autoDirection;
+      autoDirBtn.innerHTML = `
+        <i data-lucide="smartphone" class="w-3.5 h-3.5"></i>
+        <span class="hidden sm:inline">Mobile Reflow: ${autoDirection ? 'ON' : 'OFF'}</span>
+      `;
+      autoDirBtn.className = autoDirection
+        ? 'flex items-center gap-1 px-2 py-1.5 rounded-lg text-[11px] font-medium bg-indigo-50 text-indigo-700 border border-indigo-200/80 transition'
+        : 'flex items-center gap-1 px-2 py-1.5 rounded-lg text-[11px] font-medium bg-slate-100 text-slate-600 border border-slate-200 transition';
+      lucide.createIcons();
+      renderDiagram();
+    });
+
+    // =========================================================================
+    // MULTI-FORMAT EXPORT (SVG, PNG 2x/4x, Copy PNG to Clipboard, MMD Source)
+    // =========================================================================
+    exportMenuBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      exportDropdown.classList.toggle('hidden');
+    });
+
+    window.addEventListener('click', () => {
+      exportDropdown.classList.add('hidden');
+    });
+
+    // Helper: Build a standalone, self-contained SVG with resolved CSS variables
+    function buildStandaloneSvg() {
+      const svgEl = diagramMount.querySelector('svg');
+      if (!svgEl) return null;
+
+      const clone = svgEl.cloneNode(true);
+      const computed = getComputedStyle(diagramSurface);
+      const vars = [
+        '--pele-bg', '--pele-fg', '--pele-muted', '--pele-line',
+        '--pele-surface', '--pele-surface-alt', '--pele-border',
+        '--pele-accent', '--pele-critical', '--pele-error',
+        '--pele-font', '--pele-font-mono', '--pele-radius',
+        '--pele-title-weight', '--pele-heading-weight', '--pele-bold-weight',
+        '--pele-series-1', '--pele-series-2', '--pele-series-3', '--pele-series-4',
+        '--pele-series-5', '--pele-series-6', '--pele-series-7', '--pele-series-8'
+      ];
+
+      const bg = computed.getPropertyValue('--pele-bg').trim() || '#ffffff';
+      const font = computed.getPropertyValue('--pele-font').trim() || 'sans-serif';
+
+      // Replace var(--pele-*) references in attributes & inline styles so PNG canvas rasterizes accurately
+      let serialized = new XMLSerializer().serializeToString(clone);
+      vars.forEach((v) => {
+        const val = computed.getPropertyValue(v).trim();
+        if (val) {
+          const regex = new RegExp(`var\\(${v}(?:,[^)]+)?\\)`, 'g');
+          serialized = serialized.replace(regex, val);
+        }
+      });
+
+      const parser = new DOMParser();
+      const doc = parser.parseFromString(serialized, 'image/svg+xml');
+      const finalSvg = doc.documentElement;
+
+      // Ensure explicit width/height from viewBox for reliable canvas rendering
+      const viewBox = finalSvg.getAttribute('viewBox');
+      let width = parseFloat(finalSvg.getAttribute('width')) || svgEl.clientWidth || 800;
+      let height = parseFloat(finalSvg.getAttribute('height')) || svgEl.clientHeight || 500;
+      if (viewBox) {
+        const parts = viewBox.trim().split(/[\s,]+/).map(Number);
+        if (parts.length === 4 && parts[2] > 0 && parts[3] > 0) {
+          width = parts[2];
+          height = parts[3];
+        }
+      }
+
+      finalSvg.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+      finalSvg.setAttribute('width', String(width));
+      finalSvg.setAttribute('height', String(height));
+
+      const inlineVars = vars.map((v) => `${v}:${computed.getPropertyValue(v).trim()};`).join('');
+      finalSvg.setAttribute('style', `background:${bg};font-family:${font};${inlineVars}`);
+
+      return {
+        svgString: new XMLSerializer().serializeToString(finalSvg),
+        width,
+        height,
+        bg
+      };
+    }
+
+    // 1. Export SVG
+    function downloadSvg() {
+      const data = buildStandaloneSvg();
+      if (!data) return;
+      const blob = new Blob([data.svgString], { type: 'image/svg+xml;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `pele-diagram-${Date.now()}.svg`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('SVG downloaded');
+    }
+
+    // 2. Render to PNG Blob (at custom scale factor: 2x or 4x)
+    function renderPngBlob(scaleFactor = 2) {
+      return new Promise((resolve, reject) => {
+        const data = buildStandaloneSvg();
+        if (!data) return reject(new Error('No diagram to export'));
+
+        const pad = 28;
+        const canvas = document.createElement('canvas');
+        canvas.width = (data.width + pad * 2) * scaleFactor;
+        canvas.height = (data.height + pad * 2) * scaleFactor;
+
+        const ctx = canvas.getContext('2d');
+        ctx.scale(scaleFactor, scaleFactor);
+        ctx.fillStyle = data.bg;
+        ctx.fillRect(0, 0, data.width + pad * 2, data.height + pad * 2);
+
+        const img = new Image();
+        const svgBlob = new Blob([data.svgString], { type: 'image/svg+xml;charset=utf-8' });
+        const url = URL.createObjectURL(svgBlob);
+
+        img.onload = () => {
+          ctx.drawImage(img, pad, pad, data.width, data.height);
+          URL.revokeObjectURL(url);
+          canvas.toBlob((blob) => {
+            if (blob) resolve(blob);
+            else reject(new Error('PNG conversion failed'));
+          }, 'image/png');
+        };
+        img.onerror = (err) => {
+          URL.revokeObjectURL(url);
+          reject(err);
+        };
+        img.src = url;
+      });
+    }
+
+    async function downloadPng(scaleFactor = 2) {
+      try {
+        const blob = await renderPngBlob(scaleFactor);
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `pele-diagram-${scaleFactor}x-${Date.now()}.png`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast(`PNG (${scaleFactor}x) downloaded`);
+      } catch {
+        showToast('Could not export PNG');
+      }
+    }
+
+    async function copyPngToClipboard() {
+      try {
+        const blob = await renderPngBlob(2);
+        await navigator.clipboard.write([
+          new ClipboardItem({ 'image/png': blob })
+        ]);
+        showToast('PNG copied to clipboard!');
+      } catch {
+        showToast('Clipboard copy not supported in this browser');
+      }
+    }
+
+    function downloadMmdSource() {
+      const code = mermaidInput.value.trim();
+      if (!code) return;
+      const blob = new Blob([code], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `diagram-${Date.now()}.mmd`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Mermaid .mmd source downloaded');
+    }
+
+    exportSvgBtn.addEventListener('click', downloadSvg);
+    exportPng2xBtn.addEventListener('click', () => downloadPng(2));
+    exportPng4xBtn.addEventListener('click', () => downloadPng(4));
+    copyPngBtn.addEventListener('click', copyPngToClipboard);
+    exportMmdBtn.addEventListener('click', downloadMmdSource);
+
+    // =========================================================================
+    // KEYBOARD SHORTCUTS & MODAL
+    // =========================================================================
+    shortcutsBtn.addEventListener('click', () => shortcutsModal.classList.remove('hidden'));
+    closeShortcutsBtn.addEventListener('click', () => shortcutsModal.classList.add('hidden'));
+    shortcutsModal.addEventListener('click', (e) => {
+      if (e.target === shortcutsModal) shortcutsModal.classList.add('hidden');
+    });
+
+    window.addEventListener('keydown', (e) => {
+      const isTyping = document.activeElement === mermaidInput;
+
+      // Esc closes modals or drawer
+      if (e.key === 'Escape') {
+        if (!shortcutsModal.classList.contains('hidden')) {
+          shortcutsModal.classList.add('hidden');
+          return;
+        }
+        if (isDrawerOpen) {
+          mermaidInput.blur();
+          setDrawerOpen(false);
+          return;
+        }
+      }
+
+      // Ctrl/Cmd + E toggles code editor from anywhere
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'e') {
+        e.preventDefault();
+        setDrawerOpen(!isDrawerOpen);
+        if (isDrawerOpen) setTimeout(() => mermaidInput.focus(), 100);
+        return;
+      }
+
+      // Ctrl/Cmd + S quick downloads SVG
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+        e.preventDefault();
+        downloadSvg();
+        return;
+      }
+
+      // Alt + N clears diagram and opens editor
+      if (e.altKey && e.key.toLowerCase() === 'n') {
+        e.preventDefault();
+        clearAndStartNew();
+        return;
+      }
+
+      // Ignore single-key shortcuts while typing inside the textarea
+      if (isTyping) return;
+
+      const rect = viewport.getBoundingClientRect();
+      const centerX = rect.left + rect.width / 2;
+      const centerY = rect.top + rect.height / 2;
+
+      switch (e.key) {
+        case 'e':
+        case 'E':
+          e.preventDefault();
+          setDrawerOpen(!isDrawerOpen);
+          if (isDrawerOpen) setTimeout(() => mermaidInput.focus(), 100);
+          break;
+        case '+':
+        case '=':
+          e.preventDefault();
+          zoomAtPoint(scale + 0.2, centerX, centerY);
+          break;
+        case '-':
+        case '_':
+          e.preventDefault();
+          zoomAtPoint(scale - 0.2, centerX, centerY);
+          break;
+        case '0':
+          e.preventDefault();
+          resetView();
+          break;
+        case 'f':
+        case 'F':
+          e.preventDefault();
+          fitToScreen();
+          break;
+        case 'ArrowUp':
+          e.preventDefault();
+          panY += 45;
+          updateStageTransform();
+          break;
+        case 'ArrowDown':
+          e.preventDefault();
+          panY -= 45;
+          updateStageTransform();
+          break;
+        case 'ArrowLeft':
+          e.preventDefault();
+          panX += 45;
+          updateStageTransform();
+          break;
+        case 'ArrowRight':
+          e.preventDefault();
+          panX -= 45;
+          updateStageTransform();
+          break;
+        case '1':
+          activateStyle('pele-style-studio');
+          showToast('Style: Clean Studio');
+          break;
+        case '2':
+          activateStyle('pele-style-blueprint');
+          showToast('Style: Executive Blueprint');
+          break;
+        case '3':
+          activateStyle('pele-style-editorial');
+          showToast('Style: Editorial Warm');
+          break;
+        case '4':
+          activateStyle('pele-style-minimal');
+          showToast('Style: Minimal Monochrome');
+          break;
+        case '5':
+          activateStyle('pele-style-emerald');
+          showToast('Style: Soft Emerald');
+          break;
+        case '?':
+          e.preventDefault();
+          shortcutsModal.classList.toggle('hidden');
+          break;
+      }
+    });
+
+    // Initialize with starter diagram
+    mermaidInput.value = SAMPLES.architecture;
+    renderDiagram();
+  </script>
+</body>
+</html>
