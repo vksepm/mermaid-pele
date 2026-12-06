@@ -1,0 +1,2085 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Pele Mermaid Studio — Instant Diagram Canvas</title>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+  <!-- Pele Mermaid Renderer over jsDelivr CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/pele@1/dist/pele.global.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Custom subtle dot grid background for the light canvas */
+    .canvas-grid {
+      background-color: #f8fafc;
+      background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+
+    /* Pele CSS Variable Theme Presets (Light Theme Focus) */
+    .theme-executive {
+      --pele-bg: #ffffff;
+      --pele-fg: #0f172a;
+      --pele-fg-on-light: #0f172a;
+      --pele-fg-on-dark: #ffffff;
+      --pele-muted: #64748b;
+      --pele-line: #334155;
+      --pele-surface: #f8fafc;
+      --pele-surface-alt: #f1f5f9;
+      --pele-border: #cbd5e1;
+      --pele-accent: #2563eb;
+      --pele-critical: #dc2626;
+      --pele-font: 'Inter', sans-serif;
+      --pele-font-mono: 'JetBrains Mono', monospace;
+      --pele-radius: 6px;
+      --pele-series-1: #2563eb;
+      --pele-series-2: #0ea5e9;
+      --pele-series-3: #10b981;
+      --pele-series-4: #f59e0b;
+      --pele-series-5: #8b5cf6;
+      --pele-series-6: #ec4899;
+      --pele-series-7: #6366f1;
+      --pele-series-8: #14b8a6;
+    }
+
+    .theme-paper {
+      --pele-bg: #fffcf0;
+      --pele-fg: #100f0f;
+      --pele-fg-on-light: #100f0f;
+      --pele-fg-on-dark: #fffcf0;
+      --pele-muted: #6f6e69;
+      --pele-line: #282726;
+      --pele-surface: #f2f0e5;
+      --pele-surface-alt: #e6e4d9;
+      --pele-border: #cecdc3;
+      --pele-accent: #205ea6;
+      --pele-critical: #af3029;
+      --pele-font: 'Inter', sans-serif;
+      --pele-font-mono: 'JetBrains Mono', monospace;
+      --pele-radius: 4px;
+      --pele-series-1: #205ea6;
+      --pele-series-2: #24837b;
+      --pele-series-3: #66800b;
+      --pele-series-4: #ad8301;
+      --pele-series-5: #bc5215;
+      --pele-series-6: #af3029;
+      --pele-series-7: #a02f6f;
+      --pele-series-8: #5e409d;
+    }
+
+    .theme-blueprint {
+      --pele-bg: #f0f7ff;
+      --pele-fg: #1e3a8a;
+      --pele-fg-on-light: #1e3a8a;
+      --pele-fg-on-dark: #ffffff;
+      --pele-muted: #3b82f6;
+      --pele-line: #1d4ed8;
+      --pele-surface: #ffffff;
+      --pele-surface-alt: #dbeafe;
+      --pele-border: #93c5fd;
+      --pele-accent: #1d4ed8;
+      --pele-critical: #e11d48;
+      --pele-font: 'JetBrains Mono', monospace;
+      --pele-font-mono: 'JetBrains Mono', monospace;
+      --pele-radius: 2px;
+      --pele-series-1: #1d4ed8;
+      --pele-series-2: #0284c7;
+      --pele-series-3: #0d9488;
+      --pele-series-4: #4f46e5;
+      --pele-series-5: #2563eb;
+      --pele-series-6: #0369a1;
+      --pele-series-7: #4338ca;
+      --pele-series-8: #0f766e;
+    }
+
+    .theme-sage {
+      --pele-bg: #f6faf8;
+      --pele-fg: #132a1e;
+      --pele-fg-on-light: #132a1e;
+      --pele-fg-on-dark: #ffffff;
+      --pele-muted: #4b6b5a;
+      --pele-line: #1e4632;
+      --pele-surface: #ffffff;
+      --pele-surface-alt: #e6f2ec;
+      --pele-border: #b7d7c6;
+      --pele-accent: #059669;
+      --pele-critical: #dc2626;
+      --pele-font: 'Inter', sans-serif;
+      --pele-font-mono: 'JetBrains Mono', monospace;
+      --pele-radius: 8px;
+      --pele-series-1: #059669;
+      --pele-series-2: #0d9488;
+      --pele-series-3: #16a34a;
+      --pele-series-4: #0284c7;
+      --pele-series-5: #65a30d;
+      --pele-series-6: #d97706;
+      --pele-series-7: #0891b2;
+      --pele-series-8: #4f46e5;
+    }
+
+    /* Ensure rendered SVG behaves nicely inside our custom pan/zoom stage */
+    #diagram-mount svg {
+      max-width: none !important;
+      height: auto;
+      display: block;
+      user-select: none;
+    }
+
+    /* Custom scrollbar for code editor */
+    textarea::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    textarea::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    textarea::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    textarea::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+
+    /* Hide scrollbar on line number gutter while allowing programmatic sync */
+    #line-numbers::-webkit-scrollbar {
+      display: none;
+    }
+    #line-numbers {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 font-sans antialiased h-dvh w-screen overflow-hidden flex flex-col select-none">
+
+  <!-- Compact Top Header Bar -->
+  <header id="app-header" class="h-12 bg-white border-b border-slate-200 px-3 sm:px-4 flex items-center justify-between gap-2 shrink-0 z-30 shadow-2xs transition-all duration-200">
+    <!-- Left: Brand & Editor Toggle -->
+    <div class="flex items-center gap-2 sm:gap-3 min-w-0">
+      <button id="btn-toggle-editor" type="button" title="Toggle Editor Drawer (Ctrl/Cmd + E)"
+        class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-slate-100 hover:bg-slate-200/80 active:bg-slate-200 text-slate-700 transition-colors cursor-pointer">
+        <svg class="w-4 h-4 text-blue-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h10M4 18h14" />
+        </svg>
+        <span id="toggle-editor-label" class="hidden xs:inline">Editor</span>
+      </button>
+
+      <div class="flex items-center gap-2 truncate">
+        <div class="w-2 h-2 rounded-full bg-emerald-500 shrink-0" id="status-dot" title="Rendered cleanly"></div>
+        <h1 class="font-semibold text-sm sm:text-base tracking-tight text-slate-800 truncate">Pele Canvas</h1>
+        <span id="render-time-badge" class="hidden md:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-mono bg-blue-50 text-blue-700 border border-blue-100">
+          0.1 ms
+        </span>
+      </div>
+    </div>
+
+    <!-- Center/Right: Style Selector, Quick Actions & Fullscreen -->
+    <div class="flex items-center gap-1.5 sm:gap-2">
+      <!-- Visual Style Preset Selector -->
+      <div class="relative flex items-center">
+        <label for="style-preset" class="sr-only">Diagram Style</label>
+        <select id="style-preset" title="Switch Diagram Theme"
+          class="appearance-none bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-700 text-xs sm:text-sm font-medium rounded-lg pl-2.5 pr-7 py-1.5 focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500 transition-colors cursor-pointer">
+          <option value="theme-executive">Executive Slate</option>
+          <option value="theme-paper">Warm Paper</option>
+          <option value="theme-blueprint">Blueprint Tech</option>
+          <option value="theme-sage">Organic Sage</option>
+        </select>
+        <svg class="w-3.5 h-3.5 text-slate-500 pointer-events-none absolute right-2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+        </svg>
+      </div>
+
+      <!-- Export Dropdown / Quick SVG & PNG Copy -->
+      <div class="relative" id="export-menu-wrapper">
+        <button id="btn-export-menu" type="button" title="Export Diagram"
+          class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 transition-colors cursor-pointer">
+          <svg class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V3" />
+          </svg>
+          <span class="hidden sm:inline">Export</span>
+        </button>
+
+        <!-- Export Popover -->
+        <div id="export-popover" class="hidden absolute right-0 mt-1.5 w-48 bg-white rounded-xl shadow-lg border border-slate-200 py-1.5 z-50 text-sm">
+          <button id="btn-download-svg" type="button" class="w-full text-left px-3.5 py-2 hover:bg-slate-50 flex items-center justify-between text-slate-700 cursor-pointer">
+            <span>Download SVG</span>
+            <span class="text-[11px] font-mono text-slate-400">.svg</span>
+          </button>
+          <button id="btn-download-png" type="button" class="w-full text-left px-3.5 py-2 hover:bg-slate-50 flex items-center justify-between text-slate-700 cursor-pointer">
+            <span>Download PNG</span>
+            <span class="text-[11px] font-mono text-slate-400">2x HD</span>
+          </button>
+          <div class="my-1 border-t border-slate-100"></div>
+          <button id="btn-copy-svg" type="button" class="w-full text-left px-3.5 py-2 hover:bg-slate-50 flex items-center justify-between text-slate-700 cursor-pointer">
+            <span>Copy SVG Code</span>
+            <span class="text-[11px] font-mono text-slate-400">XML</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Maximize / Zen Mode Toggle -->
+      <button id="btn-zen-mode" type="button" title="Maximize Canvas / Zen Mode (Ctrl/Cmd + \)"
+        class="p-1.5 rounded-lg bg-white hover:bg-slate-100 border border-slate-200 text-slate-600 hover:text-slate-900 transition-colors cursor-pointer">
+        <svg id="icon-expand" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
+        </svg>
+        <svg id="icon-compress" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 9V4H4m0 0l5 5M15 9V4h5m0 0l-5 5M9 15v5H4m0 0l5-5M15 15v5h5m0 0l-5-5" />
+        </svg>
+      </button>
+
+      <!-- Keyboard Shortcuts Modal Trigger -->
+      <button id="btn-shortcuts" type="button" title="Keyboard Shortcuts (?)"
+        class="hidden sm:inline-flex p-1.5 rounded-lg bg-white hover:bg-slate-100 border border-slate-200 text-slate-600 hover:text-slate-900 transition-colors cursor-pointer">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Workspace Container -->
+  <main class="relative flex-1 flex flex-col md:flex-row overflow-hidden">
+
+    <!-- Vertical Diagram Tabs Rail (Left rail on desktop, horizontal strip on mobile) -->
+    <nav id="tabs-rail" aria-label="Diagram Tabs"
+      class="z-30 bg-slate-100/90 border-b md:border-b-0 md:border-r border-slate-200 flex flex-row md:flex-col items-center md:items-stretch shrink-0
+             h-10 md:h-full md:w-36 lg:w-44 px-1.5 md:px-2 py-1 md:py-2.5 gap-1.5 overflow-x-auto md:overflow-x-hidden md:overflow-y-auto select-none">
+      
+      <!-- Header / New Tab Button -->
+      <div class="flex items-center justify-between md:px-1.5 md:pb-1.5 md:border-b md:border-slate-200/80 shrink-0">
+        <span class="hidden md:inline text-[11px] font-semibold uppercase tracking-wider text-slate-400">Diagrams</span>
+        <button id="btn-new-tab" type="button" title="New Diagram Tab (Ctrl/Cmd + Alt + N)"
+          class="inline-flex items-center justify-center gap-1 px-2 py-1 md:p-1 rounded-lg bg-white hover:bg-blue-50 text-slate-600 hover:text-blue-600 border border-slate-200/90 shadow-2xs text-xs font-medium transition-colors cursor-pointer">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+          </svg>
+          <span class="md:hidden">New</span>
+        </button>
+      </div>
+
+      <!-- Dynamic Tab List -->
+      <div id="tab-list" class="flex flex-row md:flex-col gap-1 flex-1 min-w-0"></div>
+    </nav>
+    
+    <!-- Collapsible & Resizable Editor Drawer (Bottom sheet on mobile, Left sidebar on desktop) -->
+    <aside id="editor-drawer"
+      class="relative z-30 bg-white border-slate-200 flex flex-col transition-all duration-300 ease-out shadow-xl md:shadow-none
+             fixed inset-x-0 bottom-0 h-[48dvh] rounded-t-2xl border-t
+             md:static md:h-full md:w-[380px] lg:w-[420px] md:max-w-none md:rounded-none md:border-t-0 md:border-r shrink-0">
+      
+      <!-- Mobile Drag Resize Handle (Top edge on mobile) -->
+      <div id="mobile-resize-handle" title="Drag up or down to resize editor height"
+        class="md:hidden w-full py-2.5 bg-slate-50/90 border-b border-slate-100 rounded-t-2xl flex justify-center items-center cursor-ns-resize touch-none select-none group">
+        <div class="w-12 h-1.5 rounded-full bg-slate-300 group-hover:bg-blue-500 group-active:bg-blue-600 transition-colors"></div>
+      </div>
+
+      <!-- Desktop Drag Resize Handle (Visible splitter bar + grip pill on right border) -->
+      <div id="desktop-resize-handle" title="Drag left or right to resize editor width"
+        class="hidden md:flex absolute top-0 -right-2.5 w-5 h-full cursor-ew-resize z-40 items-center justify-center touch-none select-none group">
+        <!-- Full-height highlight line -->
+        <div class="w-[3px] h-full bg-transparent group-hover:bg-blue-500 group-active:bg-blue-600 transition-colors"></div>
+        <!-- Visible center grip handle -->
+        <div class="absolute flex flex-col items-center justify-center gap-0.5 w-3.5 h-9 rounded-full bg-white border border-slate-300 shadow-xs group-hover:border-blue-500 group-hover:bg-blue-50 transition-colors">
+          <span class="w-0.5 h-0.5 rounded-full bg-slate-400 group-hover:bg-blue-600"></span>
+          <span class="w-0.5 h-0.5 rounded-full bg-slate-400 group-hover:bg-blue-600"></span>
+          <span class="w-0.5 h-0.5 rounded-full bg-slate-400 group-hover:bg-blue-600"></span>
+        </div>
+      </div>
+
+      <!-- Editor Toolbar -->
+      <div class="px-3 py-2 border-b border-slate-100 flex items-center justify-between gap-2 bg-slate-50/70">
+        <!-- Sample Templates Dropdown -->
+        <div class="flex items-center gap-1.5 min-w-0">
+          <select id="template-select" title="Load Example Diagram"
+            class="bg-white border border-slate-200 text-slate-700 text-xs font-medium rounded-lg px-2 py-1.5 focus:outline-none focus:ring-2 focus:ring-blue-500/30 cursor-pointer truncate max-w-[155px] sm:max-w-[180px]">
+            <option value="flowchart">Flowchart: Order Flow</option>
+            <option value="sequence">Sequence: Auth API</option>
+            <option value="state">State: Deployment</option>
+            <option value="er">ER: SaaS Schema</option>
+            <option value="gantt">Gantt: Q4 Launch</option>
+            <option value="mindmap">Mindmap: Architecture</option>
+          </select>
+        </div>
+
+        <!-- Editor Quick Action Buttons: Copy, Clear & Close -->
+        <div class="flex items-center gap-1">
+          <button id="btn-copy-code" type="button" title="Copy Mermaid Code"
+            class="inline-flex items-center gap-1 px-2 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-200/70 transition-colors cursor-pointer">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+            </svg>
+            <span class="hidden sm:inline">Copy</span>
+          </button>
+
+          <button id="btn-clear-code" type="button" title="Clear Mermaid Text (Ctrl/Cmd + Shift + X)"
+            class="inline-flex items-center gap-1 px-2 py-1.5 rounded-lg text-xs font-medium text-rose-600 hover:text-rose-700 hover:bg-rose-50 transition-colors cursor-pointer">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+            </svg>
+            <span>Clear</span>
+          </button>
+
+          <button id="btn-close-drawer-mobile" type="button" title="Hide Editor Drawer"
+            class="md:hidden p-1.5 rounded-lg text-slate-500 hover:text-slate-800 hover:bg-slate-200/70 transition-colors cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mermaid Code Textarea with Line Numbers Gutter -->
+      <div class="relative flex-1 flex flex-col min-h-0 bg-white">
+        <div class="relative flex-1 flex min-h-0 overflow-hidden">
+          <!-- Line Numbers Gutter -->
+          <div id="line-numbers" aria-hidden="true"
+            class="py-3.5 pl-2.5 pr-2 bg-slate-50/80 border-r border-slate-100 text-right font-mono text-[13px] leading-relaxed text-slate-400 select-none overflow-hidden shrink-0 min-w-[2.5rem]">
+            1
+          </div>
+
+          <!-- Code Textarea -->
+          <textarea id="mermaid-input" spellcheck="false" autocomplete="off" autocapitalize="off"
+            placeholder="Type or paste Mermaid diagram syntax here...&#10;&#10;Example:&#10;flowchart TD&#10;  A[Start] --> B[End]"
+            class="flex-1 h-full py-3.5 px-3 font-mono text-[13px] leading-relaxed text-slate-800 bg-transparent resize-none focus:outline-none select-text whitespace-pre overflow-auto"></textarea>
+        </div>
+
+        <!-- Syntax Error Banner with AI Fix Assistant -->
+        <div id="error-banner" class="hidden px-3.5 py-2.5 bg-rose-50 border-t border-rose-200 text-rose-800 text-xs select-text">
+          <div class="flex items-start justify-between gap-2 mb-1.5">
+            <div class="flex items-center gap-1.5 font-semibold text-rose-900">
+              <svg class="w-4 h-4 text-rose-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+              <span>Syntax Error</span>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button id="btn-ai-settings" type="button" title="Configure AI Fix Provider (Optional API Key)"
+                class="p-1 rounded-md text-rose-700 hover:bg-rose-200/70 transition-colors cursor-pointer">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                </svg>
+              </button>
+              <button id="btn-ai-fix" type="button" title="Fix Syntax Error with AI (Ctrl/Cmd + Shift + F)"
+                class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-500 hover:to-blue-500 active:scale-[0.98] text-white text-[11px] font-semibold shadow-xs transition-all cursor-pointer">
+                <svg id="ai-sparkle-icon" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09zM18.259 8.715L18 9.75l-.259-1.035a3.375 3.375 0 00-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 002.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 002.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 00-2.456 2.456z" />
+                </svg>
+                <span id="ai-fix-label">AI Fix</span>
+              </button>
+            </div>
+          </div>
+          <div id="error-message" class="font-mono text-[11px] leading-snug max-h-24 overflow-y-auto break-words whitespace-pre-wrap text-rose-700"></div>
+        </div>
+      </div>
+
+      <!-- Editor Footer Info -->
+      <div class="px-3.5 py-1.5 border-t border-slate-100 bg-slate-50/60 flex items-center justify-between text-[11px] text-slate-500">
+        <span id="char-count">0 chars</span>
+        <span class="hidden sm:inline">Auto-saves locally · Live Pele SVG</span>
+      </div>
+    </aside>
+
+    <!-- Maximized Interactive Diagram Canvas -->
+    <section id="canvas-viewport" class="relative flex-1 h-full w-full canvas-grid overflow-hidden cursor-grab active:cursor-grabbing touch-none">
+      
+      <!-- Transformable Stage for Smooth Pan & Zoom -->
+      <div id="canvas-stage" class="origin-top-left will-change-transform inline-block p-8 sm:p-14">
+        <!-- Card wrapper giving the diagram clean elevation and theme background -->
+        <div id="diagram-card" class="theme-executive bg-[var(--pele-bg)] text-[var(--pele-fg)] rounded-2xl shadow-sm border border-slate-200/80 p-6 sm:p-10 transition-colors duration-200">
+          <div id="diagram-mount" class="pele"></div>
+        </div>
+      </div>
+
+      <!-- Empty State Overlay when Editor is Cleared -->
+      <div id="empty-state" class="hidden absolute inset-0 flex items-center justify-center p-6 pointer-events-none">
+        <div class="bg-white/95 backdrop-blur-xs border border-slate-200 rounded-2xl p-6 max-w-sm text-center shadow-sm pointer-events-auto">
+          <div class="w-11 h-11 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center mx-auto mb-3">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+          </div>
+          <h2 class="text-sm font-semibold text-slate-800 mb-1">Canvas is Ready</h2>
+          <p class="text-xs text-slate-500 mb-4 leading-relaxed">
+            Paste your Mermaid code in the editor or load a quick starter template to render instantaneously.
+          </p>
+          <div class="flex items-center justify-center gap-2">
+            <button id="btn-empty-open-editor" type="button"
+              class="px-3.5 py-2 rounded-lg text-xs font-medium bg-blue-600 hover:bg-blue-700 text-white transition-colors cursor-pointer">
+              Open Editor
+            </button>
+            <button id="btn-empty-sample" type="button"
+              class="px-3.5 py-2 rounded-lg text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors cursor-pointer">
+              Load Example
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Floating Mobile Quick-Open Editor Pill (Visible when drawer is hidden) -->
+      <button id="btn-floating-edit" type="button" title="Edit Diagram Code (Ctrl/Cmd + E)"
+        class="hidden absolute bottom-4 left-4 z-20 inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-slate-900 hover:bg-slate-800 active:scale-[0.98] text-white text-xs sm:text-sm font-medium shadow-lg transition-all cursor-pointer">
+        <svg class="w-4 h-4 text-blue-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2.5 2.5 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+        </svg>
+        <span>Edit Code</span>
+      </button>
+
+      <!-- Floating Zoom & Fit Controls (Bottom Right) -->
+      <div class="fixed bottom-4 right-4 z-20 flex items-center gap-1 bg-white/95 backdrop-blur-xs border border-slate-200 rounded-xl p-1 shadow-md">
+        <button id="btn-zoom-out" type="button" title="Zoom Out (-)"
+          class="p-2 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20 12H4" />
+          </svg>
+        </button>
+        
+        <button id="btn-zoom-reset" type="button" title="Reset to 100% (Ctrl/Cmd + 0)"
+          class="px-2 py-1 rounded-lg text-xs font-mono font-medium text-slate-700 hover:bg-slate-100 min-w-[3.25rem] text-center transition-colors cursor-pointer">
+          100%
+        </button>
+
+        <button id="btn-zoom-in" type="button" title="Zoom In (+)"
+          class="p-2 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+          </svg>
+        </button>
+
+        <div class="w-px h-5 bg-slate-200 mx-0.5"></div>
+
+        <button id="btn-fit-screen" type="button" title="Fit Diagram to View (Ctrl/Cmd + 1)"
+          class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-700 hover:text-blue-600 hover:bg-blue-50 transition-colors cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
+          </svg>
+          <span class="hidden sm:inline">Fit</span>
+        </button>
+      </div>
+
+      <!-- Exit Zen Mode Floating Button (Only visible in Zen Mode) -->
+      <button id="btn-exit-zen" type="button" title="Exit Fullscreen View (Esc)"
+        class="hidden fixed top-4 right-4 z-40 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/95 border border-slate-200 shadow-md text-xs font-medium text-slate-700 hover:text-slate-900 cursor-pointer">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+        <span>Exit Zen</span>
+      </button>
+
+    </section>
+  </main>
+
+  <!-- Non-blocking Toast Notification (with optional Undo action) -->
+  <div id="toast-container" class="fixed top-14 left-1/2 -translate-x-1/2 z-50 pointer-events-none flex flex-col items-center gap-2"></div>
+
+  <!-- Keyboard Shortcuts Modal -->
+  <div id="shortcuts-modal" class="hidden fixed inset-0 z-50 bg-slate-900/30 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl max-w-md w-full p-5 sm:p-6">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+        <h3 class="font-semibold text-base text-slate-900">Keyboard Shortcuts</h3>
+        <button id="btn-close-shortcuts" type="button" class="p-1 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div class="py-3 space-y-2.5 text-sm">
+        <div class="flex items-center justify-between">
+          <span class="text-slate-600">Toggle Editor Drawer</span>
+          <kbd class="px-2 py-0.5 text-xs font-mono bg-slate-100 border border-slate-200 rounded-md text-slate-700">Esc / Ctrl + E</kbd>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="text-slate-600">New Diagram Tab</span>
+          <kbd class="px-2 py-0.5 text-xs font-mono bg-slate-100 border border-slate-200 rounded-md text-slate-700">Ctrl / ⌘ + Alt + N</kbd>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="text-slate-600">Maximize / Zen Mode</span>
+          <kbd class="px-2 py-0.5 text-xs font-mono bg-slate-100 border border-slate-200 rounded-md text-slate-700">Ctrl / ⌘ + \</kbd>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="text-slate-600">Fit Diagram to Screen</span>
+          <kbd class="px-2 py-0.5 text-xs font-mono bg-slate-100 border border-slate-200 rounded-md text-slate-700">Ctrl / ⌘ + 1</kbd>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="text-slate-600">Reset Zoom (100%)</span>
+          <kbd class="px-2 py-0.5 text-xs font-mono bg-slate-100 border border-slate-200 rounded-md text-slate-700">Ctrl / ⌘ + 0</kbd>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="text-slate-600">Zoom In / Out</span>
+          <kbd class="px-2 py-0.5 text-xs font-mono bg-slate-100 border border-slate-200 rounded-md text-slate-700">Wheel / Pinch / + -</kbd>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="text-slate-600">Pan Diagram</span>
+          <kbd class="px-2 py-0.5 text-xs font-mono bg-slate-100 border border-slate-200 rounded-md text-slate-700">Arrow Keys (Shift = Fast)</kbd>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="text-slate-600">Clear Editor Text</span>
+          <kbd class="px-2 py-0.5 text-xs font-mono bg-slate-100 border border-slate-200 rounded-md text-slate-700">Ctrl / ⌘ + Shift + X</kbd>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="text-slate-600">AI Fix Syntax Error</span>
+          <kbd class="px-2 py-0.5 text-xs font-mono bg-slate-100 border border-slate-200 rounded-md text-slate-700">Ctrl / ⌘ + Shift + F</kbd>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="text-slate-600">Indent in Editor</span>
+          <kbd class="px-2 py-0.5 text-xs font-mono bg-slate-100 border border-slate-200 rounded-md text-slate-700">Tab</kbd>
+        </div>
+      </div>
+      <div class="pt-3 border-t border-slate-100 text-right">
+        <button id="btn-done-shortcuts" type="button" class="px-4 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-medium hover:bg-slate-800 cursor-pointer">
+          Got it
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Optional AI Provider Settings Modal -->
+  <div id="ai-settings-modal" class="hidden fixed inset-0 z-50 bg-slate-900/30 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl max-w-md w-full p-5 sm:p-6">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+        <div class="flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-indigo-600"></span>
+          <h3 class="font-semibold text-base text-slate-900">AI Assistant Settings</h3>
+        </div>
+        <button id="btn-close-ai-settings" type="button" class="p-1 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div class="py-3.5 space-y-3 text-xs">
+        <p class="text-slate-600 leading-relaxed">
+          <strong>Smart Local AI Heuristics</strong> work automatically offline with zero setup. Optionally add an OpenAI-compatible API key below for generative LLM repairs on complex diagrams.
+        </p>
+        <div>
+          <label for="ai-api-endpoint" class="block font-medium text-slate-700 mb-1">API Endpoint (Optional)</label>
+          <input id="ai-api-endpoint" type="url" placeholder="https://api.openai.com/v1/chat/completions"
+            class="w-full px-3 py-2 rounded-lg border border-slate-200 font-mono text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label for="ai-api-key" class="block font-medium text-slate-700 mb-1">API Key</label>
+            <input id="ai-api-key" type="password" placeholder="sk-..."
+              class="w-full px-3 py-2 rounded-lg border border-slate-200 font-mono text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500" />
+          </div>
+          <div>
+            <label for="ai-api-model" class="block font-medium text-slate-700 mb-1">Model</label>
+            <input id="ai-api-model" type="text" placeholder="gpt-4o-mini"
+              class="w-full px-3 py-2 rounded-lg border border-slate-200 font-mono text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500" />
+          </div>
+        </div>
+      </div>
+      <div class="pt-3 border-t border-slate-100 flex items-center justify-between">
+        <button id="btn-reset-ai-settings" type="button" class="text-xs text-slate-500 hover:text-rose-600 cursor-pointer">
+          Use Built-in Only
+        </button>
+        <button id="btn-save-ai-settings" type="button" class="px-4 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-medium hover:bg-indigo-700 cursor-pointer">
+          Save Settings
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * Pele Mermaid Studio
+     * Uses Obsidian's Pele engine over CDN to render Mermaid diagrams instantaneously.
+     */
+    (function () {
+      // --- 1. Sample Templates ---
+      const TEMPLATES = {
+        flowchart: `flowchart TD
+  A([Customer Order]) --> B{In Stock?}
+  B -->|Yes| C[Reserve Inventory]
+  B -->|No| D[Trigger Backorder]
+  C --> E[Process Payment]
+  E -->|Approved| F[Generate Shipping Label]
+  E -->|Declined| G[Notify Customer]
+  F --> H([Dispatched])
+  D --> G`,
+        sequence: `sequenceDiagram
+  autonumber
+  actor User
+  participant App as Web Client
+  participant Auth as Auth Service
+  participant DB as Postgres
+
+  User->>App: Sign in with Passkey
+  App->>Auth: Verify WebAuthn Assertion
+  Auth->>DB: Fetch Public Key & Counter
+  DB-->>Auth: Credential Record
+  Auth-->>App: JWT Access + Refresh Token
+  App-->>User: Redirect to Workspace`,
+        state: `stateDiagram-v2
+  [*] --> Draft
+  Draft --> Reviewing: Submit PR
+  Reviewing --> Draft: Changes Requested
+  Reviewing --> Building: Approved
+  Building --> Staging: Tests Pass
+  Building --> Failed: Build Error
+  Failed --> Draft: Fix Issue
+  Staging --> Production: Promote Release
+  Production --> [*]`,
+        er: `erDiagram
+  ORGANIZATION ||--o{ MEMBER : employs
+  ORGANIZATION ||--o{ WORKSPACE : owns
+  WORKSPACE ||--o{ DIAGRAM : contains
+  MEMBER ||--o{ DIAGRAM : authors
+
+  ORGANIZATION {
+    uuid id PK
+    string name
+    string plan_tier
+  }
+  WORKSPACE {
+    uuid id PK
+    string title
+    boolean is_public
+  }
+  DIAGRAM {
+    uuid id PK
+    text mermaid_source
+    timestamp updated_at
+  }`,
+        gantt: `gantt
+  title Q4 Product Launch Roadmap
+  dateFormat  YYYY-MM-DD
+  section Core Engine
+  Pele Renderer Integration :done, a1, 2026-10-01, 10d
+  Theme Token System        :done, a2, after a1, 7d
+  section Mobile & UX
+  Touch Pan & Pinch Zoom    :active, b1, 2026-10-15, 10d
+  HD SVG & PNG Export       :b2, after b1, 6d
+  section Launch
+  Public Beta Release       :milestone, m1, after b2, 0d`,
+        mindmap: `mindmap
+  root((Pele Studio))
+    Performance
+      Sub-millisecond SVG
+      Zero Dependencies
+      Synchronous Render
+    Design System
+      Executive Slate
+      Warm Paper
+      Blueprint Tech
+      Organic Sage
+    Mobile First
+      Collapsible Drawer
+      Pinch & Drag Canvas
+      One-Tap Fit View`
+      };
+
+      // --- 2. Application State ---
+      const STORAGE_KEY_CODE = 'pele_studio_code_v1';
+      const STORAGE_KEY_THEME = 'pele_studio_theme_v1';
+      const STORAGE_KEY_TABS = 'pele_studio_tabs_v1';
+      const STORAGE_KEY_ACTIVE_TAB = 'pele_studio_active_tab_v1';
+      const STORAGE_KEY_AI = 'pele_studio_ai_cfg_v1';
+      const STORAGE_KEY_DRAWER_W = 'pele_studio_drawer_w_v1';
+      const STORAGE_KEY_DRAWER_H = 'pele_studio_drawer_h_v1';
+
+      const state = {
+        tabs: [],
+        activeTabId: null,
+        code: '',
+        lastClearedCode: '',
+        lastErrorMessage: '',
+        isFixing: false,
+        theme: 'theme-executive',
+        isEditorOpen: window.innerWidth >= 768, // Open by default on desktop, compact/toggleable on mobile
+        isZenMode: false,
+        lastValidSvg: '',
+        drawerWidth: null,
+        drawerHeightVh: null,
+        isResizingDrawer: false,
+        aiConfig: {
+          endpoint: 'https://api.openai.com/v1/chat/completions',
+          apiKey: '',
+          model: 'gpt-4o-mini'
+        },
+        // Pan & Zoom transform state
+        scale: 1,
+        panX: 0,
+        panY: 0,
+        isDragging: false,
+        dragStartX: 0,
+        dragStartY: 0,
+        initialPinchDist: null,
+        initialPinchScale: 1
+      };
+
+      // --- 3. DOM References ---
+      const elHeader = document.getElementById('app-header');
+      const elTabsRail = document.getElementById('tabs-rail');
+      const elTabList = document.getElementById('tab-list');
+      const elEditorDrawer = document.getElementById('editor-drawer');
+      const elDesktopResizeHandle = document.getElementById('desktop-resize-handle');
+      const elMobileResizeHandle = document.getElementById('mobile-resize-handle');
+      const elLineNumbers = document.getElementById('line-numbers');
+      const elInput = document.getElementById('mermaid-input');
+      const elMount = document.getElementById('diagram-mount');
+      const elDiagramCard = document.getElementById('diagram-card');
+      const elCanvasViewport = document.getElementById('canvas-viewport');
+      const elCanvasStage = document.getElementById('canvas-stage');
+      const elEmptyState = document.getElementById('empty-state');
+      const elErrorBanner = document.getElementById('error-banner');
+      const elErrorMessage = document.getElementById('error-message');
+      const elStatusDot = document.getElementById('status-dot');
+      const elRenderBadge = document.getElementById('render-time-badge');
+      const elCharCount = document.getElementById('char-count');
+      const elZoomResetBtn = document.getElementById('btn-zoom-reset');
+      const elStyleSelect = document.getElementById('style-preset');
+      const elTemplateSelect = document.getElementById('template-select');
+      const elFloatingEditBtn = document.getElementById('btn-floating-edit');
+      const elExitZenBtn = document.getElementById('btn-exit-zen');
+      const elExportPopover = document.getElementById('export-popover');
+      const elShortcutsModal = document.getElementById('shortcuts-modal');
+      const elAiSettingsModal = document.getElementById('ai-settings-modal');
+      const elAiFixBtn = document.getElementById('btn-ai-fix');
+      const elAiFixLabel = document.getElementById('ai-fix-label');
+
+      // --- 4. Toast Notification Helper (Replaces alert/confirm) ---
+      function showToast(message, actionLabel = null, onAction = null, duration = 3500) {
+        const container = document.getElementById('toast-container');
+        const toast = document.createElement('div');
+        toast.className = 'pointer-events-auto flex items-center gap-3 px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs sm:text-sm font-medium shadow-lg border border-slate-700/80 transition-all duration-200 opacity-0 translate-y-1';
+        
+        const textSpan = document.createElement('span');
+        textSpan.textContent = message;
+        toast.appendChild(textSpan);
+
+        if (actionLabel && typeof onAction === 'function') {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.textContent = actionLabel;
+          btn.className = 'px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold transition-colors cursor-pointer';
+          btn.addEventListener('click', () => {
+            onAction();
+            toast.remove();
+          });
+          toast.appendChild(btn);
+        }
+
+        container.appendChild(toast);
+        requestAnimationFrame(() => {
+          toast.classList.remove('opacity-0', 'translate-y-1');
+        });
+
+        setTimeout(() => {
+          toast.classList.add('opacity-0', '-translate-y-1');
+          setTimeout(() => toast.remove(), 220);
+        }, duration);
+      }
+
+      // --- 5. Core Pele Rendering Engine ---
+      function persistTabsState() {
+        try {
+          localStorage.setItem(STORAGE_KEY_TABS, JSON.stringify(state.tabs));
+          if (state.activeTabId) {
+            localStorage.setItem(STORAGE_KEY_ACTIVE_TAB, state.activeTabId);
+          }
+        } catch (_) {}
+      }
+
+      function getActiveTab() {
+        return state.tabs.find(t => t.id === state.activeTabId) || null;
+      }
+
+      function detectDiagramBadge(code) {
+        const firstLine = (code || '').trim().split('\n')[0] || '';
+        if (/^sequenceDiagram\b/i.test(firstLine)) return 'SEQ';
+        if (/^(?:flowchart|graph)\b/i.test(firstLine)) return 'FLOW';
+        if (/^stateDiagram/i.test(firstLine)) return 'STATE';
+        if (/^erDiagram\b/i.test(firstLine)) return 'ER';
+        if (/^gantt\b/i.test(firstLine)) return 'GANTT';
+        if (/^mindmap\b/i.test(firstLine)) return 'MIND';
+        if (/^classDiagram\b/i.test(firstLine)) return 'CLASS';
+        if (/^pie\b/i.test(firstLine)) return 'PIE';
+        return 'MMD';
+      }
+
+      function updateActiveTabData(updates) {
+        const tab = getActiveTab();
+        if (!tab) return;
+        Object.assign(tab, updates, { updatedAt: Date.now() });
+        persistTabsState();
+        renderTabs();
+      }
+
+      function renderTabs() {
+        elTabList.innerHTML = '';
+
+        state.tabs.forEach((tab) => {
+          const isActive = tab.id === state.activeTabId;
+          const btn = document.createElement('div');
+          btn.role = 'tab';
+          btn.tabIndex = 0;
+          btn.setAttribute('aria-selected', String(isActive));
+          btn.title = `${tab.title} (Double-click to rename)`;
+          btn.className = [
+            'group relative flex items-center justify-between gap-1.5 px-2.5 py-1.5 md:py-2 rounded-lg text-xs font-medium cursor-pointer transition-all shrink-0 md:shrink',
+            isActive
+              ? 'bg-white text-slate-900 shadow-xs border border-slate-200/90 ring-1 ring-blue-500/15'
+              : 'text-slate-600 hover:text-slate-900 hover:bg-white/60 border border-transparent'
+          ].join(' ');
+
+          // Active left indicator pill on desktop
+          if (isActive) {
+            const indicator = document.createElement('span');
+            indicator.className = 'hidden md:block absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-r-full bg-blue-600';
+            btn.appendChild(indicator);
+          }
+
+          // Left section: type badge + title
+          const leftWrap = document.createElement('div');
+          leftWrap.className = 'flex items-center gap-1.5 min-w-0 flex-1';
+
+          const badge = document.createElement('span');
+          badge.className = [
+            'text-[9px] font-mono font-semibold px-1 py-0.5 rounded shrink-0',
+            isActive ? 'bg-blue-50 text-blue-700' : 'bg-slate-200/80 text-slate-500'
+          ].join(' ');
+          badge.textContent = detectDiagramBadge(tab.code);
+          leftWrap.appendChild(badge);
+
+          const titleSpan = document.createElement('span');
+          titleSpan.className = 'truncate max-w-[90px] md:max-w-none';
+          titleSpan.textContent = tab.title;
+          leftWrap.appendChild(titleSpan);
+
+          btn.appendChild(leftWrap);
+
+          // Action buttons: Rename & Remove
+          const actionsWrap = document.createElement('div');
+          actionsWrap.className = 'flex items-center gap-0.5 shrink-0';
+
+          const renameBtn = document.createElement('button');
+          renameBtn.type = 'button';
+          renameBtn.title = 'Rename tab';
+          renameBtn.className = 'hidden md:inline-flex opacity-0 group-hover:opacity-100 p-0.5 rounded text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-opacity cursor-pointer';
+          renameBtn.innerHTML = `<svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" /></svg>`;
+          renameBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            startInlineTabRename(tab.id, titleSpan);
+          });
+          actionsWrap.appendChild(renameBtn);
+
+          const closeBtn = document.createElement('button');
+          closeBtn.type = 'button';
+          closeBtn.title = 'Remove tab';
+          closeBtn.className = [
+            'p-0.5 rounded text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-opacity cursor-pointer',
+            isActive ? 'opacity-80 hover:opacity-100' : 'opacity-60 md:opacity-0 group-hover:opacity-100'
+          ].join(' ');
+          closeBtn.innerHTML = `<svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>`;
+          closeBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            removeTab(tab.id);
+          });
+          actionsWrap.appendChild(closeBtn);
+
+          btn.appendChild(actionsWrap);
+
+          btn.addEventListener('click', () => {
+            if (state.activeTabId !== tab.id) {
+              selectTab(tab.id);
+            }
+          });
+
+          btn.addEventListener('dblclick', (e) => {
+            e.stopPropagation();
+            startInlineTabRename(tab.id, titleSpan);
+          });
+
+          elTabList.appendChild(btn);
+        });
+      }
+
+      function startInlineTabRename(tabId, titleSpan) {
+        const tab = state.tabs.find(t => t.id === tabId);
+        if (!tab) return;
+
+        const input = document.createElement('input');
+        input.type = 'text';
+        input.value = tab.title;
+        input.className = 'w-full min-w-[60px] px-1 py-0.5 text-xs font-medium bg-blue-50/70 text-slate-900 border border-blue-400 rounded focus:outline-none';
+
+        const commitRename = () => {
+          const nextTitle = input.value.trim() || tab.title;
+          tab.title = nextTitle;
+          persistTabsState();
+          renderTabs();
+        };
+
+        input.addEventListener('blur', commitRename);
+        input.addEventListener('keydown', (e) => {
+          e.stopPropagation();
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            input.blur();
+          } else if (e.key === 'Escape') {
+            e.preventDefault();
+            renderTabs();
+          }
+        });
+
+        titleSpan.replaceWith(input);
+        input.focus();
+        input.select();
+      }
+
+      function selectTab(tabId, shouldAutoFit = true) {
+        const tab = state.tabs.find(t => t.id === tabId);
+        if (!tab) return;
+
+        state.activeTabId = tab.id;
+        state.code = tab.code || '';
+        elInput.value = state.code;
+
+        // Apply tab's theme if stored
+        const tabTheme = tab.theme || state.theme;
+        if (['theme-executive', 'theme-paper', 'theme-blueprint', 'theme-sage'].includes(tabTheme)) {
+          state.theme = tabTheme;
+          elStyleSelect.value = tabTheme;
+          elDiagramCard.classList.remove('theme-executive', 'theme-paper', 'theme-blueprint', 'theme-sage');
+          elDiagramCard.classList.add(tabTheme);
+        }
+
+        persistTabsState();
+        renderTabs();
+        renderDiagram(state.code, shouldAutoFit);
+      }
+
+      function createNewTab(title = null, initialCode = null) {
+        const index = state.tabs.length + 1;
+        const newTab = {
+          id: `tab_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+          title: title || `Diagram ${index}`,
+          code: initialCode !== null ? initialCode : `flowchart TD\n  Start([Start ${index}]) --> Step[Process]\n  Step --> Done([Done])`,
+          theme: state.theme,
+          updatedAt: Date.now()
+        };
+
+        state.tabs.push(newTab);
+        persistTabsState();
+        selectTab(newTab.id, true);
+
+        // Open editor on mobile if closed so user can immediately edit the new tab
+        if (!state.isEditorOpen && !state.isZenMode) {
+          toggleEditor(true);
+        } else {
+          elInput.focus();
+        }
+      }
+
+      function removeTab(tabId) {
+        const idx = state.tabs.findIndex(t => t.id === tabId);
+        if (idx === -1) return;
+
+        const removedTab = state.tabs[idx];
+        const wasActive = state.activeTabId === tabId;
+
+        state.tabs.splice(idx, 1);
+
+        // Always keep at least one tab available
+        if (state.tabs.length === 0) {
+          const fallbackTab = {
+            id: `tab_${Date.now()}`,
+            title: 'Diagram 1',
+            code: '',
+            theme: state.theme,
+            updatedAt: Date.now()
+          };
+          state.tabs.push(fallbackTab);
+          state.activeTabId = fallbackTab.id;
+        } else if (wasActive) {
+          const nextTab = state.tabs[Math.min(idx, state.tabs.length - 1)];
+          state.activeTabId = nextTab.id;
+        }
+
+        persistTabsState();
+        selectTab(state.activeTabId, true);
+
+        showToast(`Removed "${removedTab.title}"`, 'Undo', () => {
+          // If the only remaining tab is an auto-created empty placeholder, replace it cleanly
+          if (state.tabs.length === 1 && !state.tabs[0].code.trim() && state.tabs[0].title === 'Diagram 1') {
+            state.tabs = [removedTab];
+          } else {
+            state.tabs.splice(Math.min(idx, state.tabs.length), 0, removedTab);
+          }
+          persistTabsState();
+          selectTab(removedTab.id, true);
+        }, 5000);
+      }
+
+      function updateLineNumbers() {
+        const lineCount = Math.max(1, elInput.value.split('\n').length);
+        // Avoid unnecessary DOM churn if line count hasn't changed
+        if (elLineNumbers.dataset.count === String(lineCount)) return;
+        elLineNumbers.dataset.count = String(lineCount);
+
+        let linesHtml = '';
+        for (let i = 1; i <= lineCount; i++) {
+          linesHtml += `<div>${i}</div>`;
+        }
+        elLineNumbers.innerHTML = linesHtml;
+      }
+
+      function renderDiagram(sourceText, shouldAutoFit = false) {
+        updateLineNumbers();
+        const trimmed = sourceText.trim();
+        elCharCount.textContent = `${sourceText.length.toLocaleString()} chars`;
+
+        // Handle empty input cleanly
+        if (!trimmed) {
+          elMount.innerHTML = '';
+          elDiagramCard.classList.add('hidden');
+          elEmptyState.classList.remove('hidden');
+          elErrorBanner.classList.add('hidden');
+          elStatusDot.className = 'w-2 h-2 rounded-full bg-slate-300 shrink-0';
+          elRenderBadge.textContent = 'Empty';
+          state.lastValidSvg = '';
+          return;
+        }
+
+        elDiagramCard.classList.remove('hidden');
+        elEmptyState.classList.add('hidden');
+
+        // Check if Pele global loaded from CDN
+        if (typeof window.pele === 'undefined' || typeof window.pele.render !== 'function') {
+          elErrorBanner.classList.remove('hidden');
+          elErrorMessage.textContent = 'Pele library is still loading or unavailable from CDN. Check your internet connection.';
+          return;
+        }
+
+        try {
+          const t0 = performance.now();
+          const fontFamily = state.theme === 'theme-blueprint'
+            ? "'JetBrains Mono', monospace"
+            : "'Inter', sans-serif";
+
+          // Synchronous render via Pele
+          const result = window.pele.render(trimmed, { fontFamily });
+          const elapsed = (performance.now() - t0).toFixed(2);
+
+          if (result && result.svg) {
+            elMount.innerHTML = result.svg;
+            state.lastValidSvg = result.svg;
+            state.lastErrorMessage = '';
+            elErrorBanner.classList.add('hidden');
+            elStatusDot.className = 'w-2 h-2 rounded-full bg-emerald-500 shrink-0';
+            elRenderBadge.textContent = `${elapsed} ms`;
+
+            if (shouldAutoFit) {
+              requestAnimationFrame(() => fitDiagramToScreen());
+            }
+          }
+        } catch (err) {
+          // Display safe error message using textContent (per Pele security guidelines)
+          const msg = err && err.message ? err.message : String(err);
+          state.lastErrorMessage = msg;
+          elErrorBanner.classList.remove('hidden');
+          elErrorMessage.textContent = msg;
+          elStatusDot.className = 'w-2 h-2 rounded-full bg-amber-500 shrink-0';
+          elRenderBadge.textContent = 'Syntax Issue';
+        }
+      }
+
+      // --- 5b. AI Assistance Syntax Repair Engine ---
+      function canRenderCleanly(candidateCode) {
+        if (typeof window.pele === 'undefined' || typeof window.pele.render !== 'function') return false;
+        try {
+          const res = window.pele.render(candidateCode.trim());
+          return Boolean(res && res.svg);
+        } catch (_) {
+          return false;
+        }
+      }
+
+      /**
+       * Built-in deterministic Mermaid syntax repair heuristics for instant offline fixes.
+       * Handles reserved keyword actor collisions (e.g., `Create` in sequenceDiagram),
+       * unquoted special characters/parentheses in labels, malformed arrows, and headers.
+       */
+      function applyLocalAiHeuristics(rawCode, errorMsg) {
+        let code = rawCode;
+        const fixesApplied = [];
+
+        // 1. Sequence diagram reserved keyword collisions (e.g. `create`, `destroy`, `box`, `alt`, `opt`, `loop`, `par`, `rect`, `end`, `note`, `activate`, `deactivate`)
+        if (/^\s*sequenceDiagram\b/m.test(code)) {
+          const reservedActors = ['create', 'destroy', 'box', 'alt', 'else', 'opt', 'loop', 'par', 'and', 'rect', 'end', 'note', 'activate', 'deactivate', 'title', 'autonumber'];
+          const actorDeclRegex = /^(\s*(?:participant|actor)\s+)([A-Za-z_][A-Za-z0-9_]*)(\s+as\s+(.+))?$/gm;
+
+          const replacements = [];
+          code = code.replace(actorDeclRegex, (match, prefix, id, asClause, alias) => {
+            if (reservedActors.includes(id.toLowerCase())) {
+              const safeId = `${id}Actor`;
+              const displayAlias = alias ? alias.trim() : id;
+              replacements.push({ oldId: id, newId: safeId });
+              return `${prefix}${safeId} as ${displayAlias}`;
+            }
+            return match;
+          });
+
+          // Also catch undeclared reserved actor IDs used directly in arrows (e.g. `App->>Create: msg`)
+          const lineRegex = /^(\s*)([A-Za-z_][A-Za-z0-9_]*)(\s*(?:->>|-->>|->|-->|-x|--x|-\)|--\))\s*)([A-Za-z_][A-Za-z0-9_]*)(\s*:.*)$/gm;
+          let m;
+          const seenUndeclared = new Set(replacements.map(r => r.oldId));
+          while ((m = lineRegex.exec(code)) !== null) {
+            const [, , src, , dst] = m;
+            [src, dst].forEach(actorId => {
+              if (reservedActors.includes(actorId.toLowerCase()) && !seenUndeclared.has(actorId)) {
+                seenUndeclared.add(actorId);
+                replacements.push({ oldId: actorId, newId: `${actorId}Actor`, injectParticipant: true });
+              }
+            });
+          }
+
+          if (replacements.length > 0) {
+            replacements.forEach(({ oldId, newId, injectParticipant }) => {
+              const escaped = oldId.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+              // Replace actor references on arrow lines and activate/deactivate/note lines
+              code = code.replace(
+                new RegExp(`(^\\s*(?:activate|deactivate)\\s+)${escaped}(\\s*$)`, 'gm'),
+                `$1${newId}$2`
+              );
+              code = code.replace(
+                new RegExp(`(^\\s*Note\\s+(?:left of|right of|over)\\s+(?:[^:\\n]*?\\b)?)${escaped}(\\b[^:\\n]*:)`, 'gim'),
+                `$1${newId}$2`
+              );
+              code = code.replace(
+                new RegExp(`(^\\s*)${escaped}(\\s*(?:->>|-->>|->|-->|-x|--x|-\\)|--\\)))`, 'gm'),
+                `$1${newId}$2`
+              );
+              code = code.replace(
+                new RegExp(`((?:->>|-->>|->|-->|-x|--x|-\\)|--\\))\\s*)${escaped}(\\s*:)`, 'gm'),
+                `$1${newId}$2`
+              );
+              if (injectParticipant) {
+                code = code.replace(/^(\s*sequenceDiagram\b.*)/m, `$1\n  participant ${newId} as ${oldId}`);
+              }
+            });
+            fixesApplied.push(`Renamed reserved sequence keyword (${replacements.map(r => r.oldId).join(', ')})`);
+          }
+        }
+
+        // 2. Fix common invalid arrow syntaxes (e.g. `--->` -> `-->`, `===>` -> `==>`, `<-` -> `<--`)
+        const beforeArrows = code;
+        code = code
+          .replace(/--->/g, '-->')
+          .replace(/===>/g, '==>')
+          .replace(/-\.->/g, '-.->');
+        if (code !== beforeArrows) {
+          fixesApplied.push('Normalized arrow syntax');
+        }
+
+        // 3. Quote unquoted node labels containing parentheses or special characters in flowcharts
+        if (/^\s*(?:flowchart|graph)\b/m.test(code)) {
+          const beforeLabels = code;
+          code = code.replace(/(\b[A-Za-z0-9_-]+)\[([^"\[\]]*[()][^"\[\]]*)\]/g, '$1["$2"]');
+          if (code !== beforeLabels) {
+            fixesApplied.push('Quoted node labels with parentheses');
+          }
+        }
+
+        // 4. Add missing diagram header if omitted
+        if (!/^\s*(?:flowchart|graph|sequenceDiagram|classDiagram|stateDiagram|stateDiagram-v2|erDiagram|gantt|pie|mindmap|timeline|gitGraph)\b/m.test(code)) {
+          if (/(->>|-->>)/.test(code)) {
+            code = `sequenceDiagram\n${code}`;
+            fixesApplied.push('Added missing sequenceDiagram header');
+          } else if (/(-->|==>|\.-)/.test(code)) {
+            code = `flowchart TD\n${code}`;
+            fixesApplied.push('Added missing flowchart TD header');
+          }
+        }
+
+        // 5. Trim stray trailing semicolons or markdown code fences if user pasted ```mermaid ... ```
+        const beforeFences = code;
+        code = code.replace(/^\s*```(?:mermaid)?\s*\n?/i, '').replace(/\n?\s*```\s*$/i, '');
+        if (code !== beforeFences) {
+          fixesApplied.push('Stripped Markdown code fences');
+        }
+
+        return {
+          fixedCode: code,
+          summary: fixesApplied.length > 0 ? fixesApplied.join(' · ') : 'Auto-repaired syntax'
+        };
+      }
+
+      async function requestExternalLlmFix(brokenCode, errorMsg) {
+        const { endpoint, apiKey, model } = state.aiConfig;
+        if (!apiKey || !endpoint) return null;
+
+        const systemPrompt = [
+          'You are an expert Mermaid.js diagram syntax repair assistant.',
+          'Fix the syntax error in the provided Mermaid diagram while preserving the user’s exact intent, labels, and structure.',
+          'Return ONLY valid Mermaid diagram code with NO markdown fences, NO backticks, and NO explanation.'
+        ].join(' ');
+
+        const userPrompt = `Mermaid Parse Error:\n${errorMsg}\n\nBroken Mermaid Code:\n${brokenCode}`;
+
+        const response = await fetch(endpoint, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${apiKey}`
+          },
+          body: JSON.stringify({
+            model: model || 'gpt-4o-mini',
+            temperature: 0.1,
+            messages: [
+              { role: 'system', content: systemPrompt },
+              { role: 'user', content: userPrompt }
+            ]
+          })
+        });
+
+        if (!response.ok) {
+          throw new Error(`AI API returned HTTP ${response.status}`);
+        }
+
+        const data = await response.json();
+        const content = data?.choices?.[0]?.message?.content;
+        if (!content) return null;
+
+        return content
+          .replace(/^\s*```(?:mermaid)?\s*\n?/i, '')
+          .replace(/\n?\s*```\s*$/i, '')
+          .trim();
+      }
+
+      async function runAiFix() {
+        const originalCode = elInput.value;
+        if (!originalCode.trim() || state.isFixing) return;
+
+        state.isFixing = true;
+        elAiFixBtn.disabled = true;
+        elAiFixLabel.textContent = 'Fixing...';
+
+        try {
+          // Step 1: Try fast local AI heuristics first
+          const localAttempt = applyLocalAiHeuristics(originalCode, state.lastErrorMessage);
+
+          if (localAttempt.fixedCode !== originalCode && canRenderCleanly(localAttempt.fixedCode)) {
+            applyFixedCode(originalCode, localAttempt.fixedCode, `AI Fixed: ${localAttempt.summary}`);
+            return;
+          }
+
+          // Step 2: If local heuristics didn't resolve it and an API key is configured, query external LLM
+          if (state.aiConfig.apiKey) {
+            const llmCode = await requestExternalLlmFix(originalCode, state.lastErrorMessage);
+            if (llmCode && llmCode !== originalCode) {
+              // Run local safety pass on LLM output too just in case
+              const polished = applyLocalAiHeuristics(llmCode, '');
+              const finalCode = canRenderCleanly(polished.fixedCode) ? polished.fixedCode : llmCode;
+              applyFixedCode(originalCode, finalCode, 'AI Fixed diagram syntax');
+              return;
+            }
+          }
+
+          // Step 3: If local fix modified code partially even if another error remains, apply it if helpful
+          if (localAttempt.fixedCode !== originalCode) {
+            applyFixedCode(originalCode, localAttempt.fixedCode, `Applied partial fix (${localAttempt.summary})`);
+          } else {
+            showToast('Add an API key in AI Settings (gear icon) for complex LLM repairs', 'Settings', () => {
+              elAiSettingsModal.classList.remove('hidden');
+            }, 5000);
+          }
+        } catch (err) {
+          showToast(`AI Fix failed: ${err.message || 'Check API settings'}`);
+        } finally {
+          state.isFixing = false;
+          elAiFixBtn.disabled = false;
+          elAiFixLabel.textContent = 'AI Fix';
+        }
+      }
+
+      function applyFixedCode(previousCode, nextCode, toastMessage) {
+        elInput.value = nextCode;
+        state.code = nextCode;
+        updateActiveTabData({ code: nextCode });
+        renderDiagram(nextCode, true);
+
+        showToast(toastMessage, 'Undo', () => {
+          elInput.value = previousCode;
+          state.code = previousCode;
+          updateActiveTabData({ code: previousCode });
+          renderDiagram(previousCode, false);
+        }, 6000);
+      }
+
+      // --- 6. Pan, Zoom & Fit-to-Screen Logic ---
+      function applyTransform() {
+        elCanvasStage.style.transform = `translate3d(${state.panX}px, ${state.panY}px, 0) scale(${state.scale})`;
+        elZoomResetBtn.textContent = `${Math.round(state.scale * 100)}%`;
+      }
+
+      function setZoom(newScale, focalX = null, focalY = null) {
+        const clamped = Math.min(Math.max(newScale, 0.15), 4.0);
+        const rect = elCanvasViewport.getBoundingClientRect();
+        const fx = focalX !== null ? focalX - rect.left : rect.width / 2;
+        const fy = focalY !== null ? focalY - rect.top : rect.height / 2;
+
+        // Adjust pan so zoom stays centered around focal point
+        const scaleRatio = clamped / state.scale;
+        state.panX = fx - (fx - state.panX) * scaleRatio;
+        state.panY = fy - (fy - state.panY) * scaleRatio;
+        state.scale = clamped;
+        applyTransform();
+      }
+
+      function fitDiagramToScreen() {
+        if (!state.lastValidSvg) return;
+
+        // Temporarily reset scale to 1 to measure natural stage dimensions
+        const prevTransition = elCanvasStage.style.transition;
+        elCanvasStage.style.transition = 'none';
+        state.scale = 1;
+        state.panX = 0;
+        state.panY = 0;
+        applyTransform();
+
+        const viewRect = elCanvasViewport.getBoundingClientRect();
+        const stageWidth = elCanvasStage.offsetWidth;
+        const stageHeight = elCanvasStage.offsetHeight;
+
+        if (stageWidth === 0 || stageHeight === 0 || viewRect.width === 0 || viewRect.height === 0) {
+          return;
+        }
+
+        // Account for mobile bottom drawer overlap if open on small screens
+        let effectiveHeight = viewRect.height;
+        if (window.innerWidth < 768 && state.isEditorOpen && !state.isZenMode) {
+          const drawerHeight = elEditorDrawer.getBoundingClientRect().height || (viewRect.height * 0.48);
+          effectiveHeight = Math.max(viewRect.height - drawerHeight, 120);
+        }
+
+        const padding = window.innerWidth < 640 ? 24 : 48;
+        const availW = Math.max(viewRect.width - padding, 100);
+        const availH = Math.max(effectiveHeight - padding, 100);
+
+        const fitScale = Math.min(availW / stageWidth, availH / stageHeight, 1.35);
+        state.scale = Math.max(fitScale, 0.2);
+
+        const scaledW = stageWidth * state.scale;
+        const scaledH = stageHeight * state.scale;
+
+        state.panX = (viewRect.width - scaledW) / 2;
+        state.panY = (effectiveHeight - scaledH) / 2;
+
+        applyTransform();
+        requestAnimationFrame(() => {
+          elCanvasStage.style.transition = prevTransition;
+        });
+      }
+
+      // Mouse Pan & Wheel Zoom
+      elCanvasViewport.addEventListener('mousedown', (e) => {
+        if (e.button !== 0) return;
+        state.isDragging = true;
+        state.dragStartX = e.clientX - state.panX;
+        state.dragStartY = e.clientY - state.panY;
+      });
+
+      window.addEventListener('mousemove', (e) => {
+        if (!state.isDragging) return;
+        state.panX = e.clientX - state.dragStartX;
+        state.panY = e.clientY - state.dragStartY;
+        applyTransform();
+      });
+
+      window.addEventListener('mouseup', () => {
+        state.isDragging = false;
+      });
+
+      elCanvasViewport.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        const zoomFactor = e.deltaY < 0 ? 1.12 : 0.89;
+        setZoom(state.scale * zoomFactor, e.clientX, e.clientY);
+      }, { passive: false });
+
+      // Double-click canvas to fit diagram
+      elCanvasViewport.addEventListener('dblclick', () => {
+        fitDiagramToScreen();
+      });
+
+      // Touch Pan & Pinch-to-Zoom for Mobile
+      function getTouchDistance(t1, t2) {
+        return Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
+      }
+
+      function getTouchMidpoint(t1, t2) {
+        return {
+          x: (t1.clientX + t2.clientX) / 2,
+          y: (t1.clientY + t2.clientY) / 2
+        };
+      }
+
+      elCanvasViewport.addEventListener('touchstart', (e) => {
+        if (e.touches.length === 1) {
+          state.isDragging = true;
+          state.dragStartX = e.touches[0].clientX - state.panX;
+          state.dragStartY = e.touches[0].clientY - state.panY;
+        } else if (e.touches.length === 2) {
+          state.isDragging = false;
+          state.initialPinchDist = getTouchDistance(e.touches[0], e.touches[1]);
+          state.initialPinchScale = state.scale;
+        }
+      }, { passive: true });
+
+      elCanvasViewport.addEventListener('touchmove', (e) => {
+        if (e.touches.length === 1 && state.isDragging) {
+          state.panX = e.touches[0].clientX - state.dragStartX;
+          state.panY = e.touches[0].clientY - state.dragStartY;
+          applyTransform();
+        } else if (e.touches.length === 2 && state.initialPinchDist) {
+          e.preventDefault();
+          const currentDist = getTouchDistance(e.touches[0], e.touches[1]);
+          const mid = getTouchMidpoint(e.touches[0], e.touches[1]);
+          const nextScale = state.initialPinchScale * (currentDist / state.initialPinchDist);
+          setZoom(nextScale, mid.x, mid.y);
+        }
+      }, { passive: false });
+
+      elCanvasViewport.addEventListener('touchend', () => {
+        state.isDragging = false;
+        state.initialPinchDist = null;
+      });
+
+      // --- 7. Layout Controls (Editor Drawer & Zen Mode) ---
+      function applySavedDrawerDimensions() {
+        const isMobile = window.innerWidth < 768;
+        if (isMobile) {
+          elEditorDrawer.style.width = '';
+          elEditorDrawer.style.height = state.drawerHeightVh ? `${state.drawerHeightVh}dvh` : '';
+        } else {
+          elEditorDrawer.style.height = '';
+          elEditorDrawer.style.width = state.drawerWidth ? `${state.drawerWidth}px` : '';
+        }
+      }
+
+      function updateDrawerUI() {
+        const isMobile = window.innerWidth < 768;
+        applySavedDrawerDimensions();
+
+        if (state.isZenMode) {
+          elHeader.classList.add('hidden');
+          elTabsRail.classList.add('hidden');
+          elEditorDrawer.classList.add('hidden');
+          elFloatingEditBtn.classList.add('hidden');
+          elExitZenBtn.classList.remove('hidden');
+          return;
+        }
+
+        elHeader.classList.remove('hidden');
+        elTabsRail.classList.remove('hidden');
+        elExitZenBtn.classList.add('hidden');
+
+        if (state.isEditorOpen) {
+          elEditorDrawer.classList.remove('hidden');
+          if (isMobile) {
+            elFloatingEditBtn.classList.add('hidden');
+          } else {
+            elFloatingEditBtn.classList.add('hidden');
+          }
+        } else {
+          elEditorDrawer.classList.add('hidden');
+          elFloatingEditBtn.classList.remove('hidden');
+        }
+      }
+
+      function toggleEditor(forceState = null) {
+        if (state.isZenMode) {
+          state.isZenMode = false;
+          state.isEditorOpen = true;
+        } else {
+          state.isEditorOpen = forceState !== null ? forceState : !state.isEditorOpen;
+        }
+        updateDrawerUI();
+        if (state.isEditorOpen) {
+          setTimeout(() => elInput.focus(), 50);
+        }
+        requestAnimationFrame(() => fitDiagramToScreen());
+      }
+
+      function toggleZenMode(forceState = null) {
+        state.isZenMode = forceState !== null ? forceState : !state.isZenMode;
+        document.getElementById('icon-expand').classList.toggle('hidden', state.isZenMode);
+        document.getElementById('icon-compress').classList.toggle('hidden', !state.isZenMode);
+        updateDrawerUI();
+        requestAnimationFrame(() => fitDiagramToScreen());
+      }
+
+      // --- 7b. Resizable Editor Drawer (Desktop Width & Mobile Height) ---
+      function initDrawerResizing() {
+        let activePointerId = null;
+
+        const startResize = (e) => {
+          if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
+          e.preventDefault();
+          e.stopPropagation();
+          activePointerId = e.pointerId;
+          state.isResizingDrawer = true;
+          elEditorDrawer.style.transition = 'none';
+          elEditorDrawer.style.maxWidth = 'none';
+          const isMobile = window.innerWidth < 768;
+          document.body.style.cursor = isMobile ? 'ns-resize' : 'ew-resize';
+          try {
+            e.currentTarget.setPointerCapture(e.pointerId);
+          } catch (_) {}
+        };
+
+        const moveResize = (e) => {
+          if (!state.isResizingDrawer) return;
+          if (activePointerId !== null && e.pointerId !== activePointerId) return;
+
+          const isMobile = window.innerWidth < 768;
+          if (!isMobile) {
+            const drawerLeft = elEditorDrawer.getBoundingClientRect().left;
+            const minW = 260;
+            const maxW = Math.max(360, window.innerWidth - 180);
+            const nextW = Math.round(Math.min(Math.max(e.clientX - drawerLeft, minW), maxW));
+            state.drawerWidth = nextW;
+            elEditorDrawer.style.width = `${nextW}px`;
+            elEditorDrawer.style.flexBasis = `${nextW}px`;
+          } else {
+            const vh = window.innerHeight;
+            const rawHeight = vh - e.clientY;
+            const pct = (rawHeight / vh) * 100;
+            const clampedPct = Math.min(Math.max(pct, 20), 88);
+            state.drawerHeightVh = Math.round(clampedPct * 10) / 10;
+            elEditorDrawer.style.height = `${state.drawerHeightVh}dvh`;
+          }
+        };
+
+        const endResize = (e) => {
+          if (!state.isResizingDrawer) return;
+          if (activePointerId !== null && e.pointerId !== undefined && e.pointerId !== activePointerId) return;
+          activePointerId = null;
+          state.isResizingDrawer = false;
+          elEditorDrawer.style.transition = '';
+          document.body.style.cursor = '';
+
+          if (state.drawerWidth) {
+            localStorage.setItem(STORAGE_KEY_DRAWER_W, String(state.drawerWidth));
+          }
+          if (state.drawerHeightVh) {
+            localStorage.setItem(STORAGE_KEY_DRAWER_H, String(state.drawerHeightVh));
+          }
+          if (window.innerWidth < 768) {
+            requestAnimationFrame(() => fitDiagramToScreen());
+          }
+        };
+
+        [elDesktopResizeHandle, elMobileResizeHandle].forEach((handle) => {
+          handle.addEventListener('pointerdown', startResize);
+          handle.addEventListener('pointermove', moveResize);
+          handle.addEventListener('pointerup', endResize);
+          handle.addEventListener('pointercancel', endResize);
+        });
+      }
+
+      // --- 8. Clear Code & Theme Switching ---
+      function clearEditor() {
+        const current = elInput.value;
+        if (!current.trim()) {
+          elInput.focus();
+          return;
+        }
+        state.lastClearedCode = current;
+        elInput.value = '';
+        state.code = '';
+        updateActiveTabData({ code: '' });
+        renderDiagram('');
+        elInput.focus();
+
+        showToast('Diagram cleared', 'Undo', () => {
+          elInput.value = state.lastClearedCode;
+          state.code = state.lastClearedCode;
+          updateActiveTabData({ code: state.code });
+          renderDiagram(state.code, true);
+        }, 5000);
+      }
+
+      function applyTheme(themeClass) {
+        elDiagramCard.classList.remove('theme-executive', 'theme-paper', 'theme-blueprint', 'theme-sage');
+        elDiagramCard.classList.add(themeClass);
+        state.theme = themeClass;
+        localStorage.setItem(STORAGE_KEY_THEME, themeClass);
+        updateActiveTabData({ theme: themeClass });
+
+        // Re-render so Pele measures font metrics accurately if switching between sans & mono themes
+        renderDiagram(elInput.value, false);
+      }
+
+      // --- 9. Export Utilities (SVG & HD PNG) ---
+      function getStandaloneSvgString() {
+        const svgEl = elMount.querySelector('svg');
+        if (!svgEl) return null;
+
+        const clone = svgEl.cloneNode(true);
+        const computed = getComputedStyle(elDiagramCard);
+
+        // Inline Pele CSS variables into root SVG style so exported file keeps its exact theme colors
+        const vars = [
+          '--pele-bg', '--pele-fg', '--pele-fg-on-light', '--pele-fg-on-dark',
+          '--pele-muted', '--pele-line', '--pele-surface', '--pele-surface-alt',
+          '--pele-border', '--pele-accent', '--pele-critical', '--pele-font',
+          '--pele-font-mono', '--pele-radius',
+          '--pele-series-1', '--pele-series-2', '--pele-series-3', '--pele-series-4',
+          '--pele-series-5', '--pele-series-6', '--pele-series-7', '--pele-series-8'
+        ];
+
+        const inlineVars = vars
+          .map(v => `${v}:${computed.getPropertyValue(v).trim()}`)
+          .filter(pair => !pair.endsWith(':'))
+          .join(';');
+
+        const bg = computed.getPropertyValue('--pele-bg').trim() || '#ffffff';
+        clone.setAttribute('style', `${inlineVars}; background-color: ${bg};`);
+        clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+
+        return new XMLSerializer().serializeToString(clone);
+      }
+
+      function downloadSvg() {
+        const svgString = getStandaloneSvgString();
+        if (!svgString) {
+          showToast('Nothing to export yet');
+          return;
+        }
+        const blob = new Blob([svgString], { type: 'image/svg+xml;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `pele-diagram-${Date.now()}.svg`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('SVG downloaded');
+      }
+
+      function downloadPng() {
+        const svgEl = elMount.querySelector('svg');
+        const svgString = getStandaloneSvgString();
+        if (!svgEl || !svgString) {
+          showToast('Nothing to export yet');
+          return;
+        }
+
+        const rect = svgEl.getBoundingClientRect();
+        const width = Math.max(rect.width, 300);
+        const height = Math.max(rect.height, 200);
+        const scaleFactor = 2; // 2x Retina crisp export
+
+        const img = new Image();
+        const svgBlob = new Blob([svgString], { type: 'image/svg+xml;charset=utf-8' });
+        const url = URL.createObjectURL(svgBlob);
+
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          canvas.width = width * scaleFactor;
+          canvas.height = height * scaleFactor;
+          const ctx = canvas.getContext('2d');
+
+          const bg = getComputedStyle(elDiagramCard).getPropertyValue('--pele-bg').trim() || '#ffffff';
+          ctx.fillStyle = bg;
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+          ctx.scale(scaleFactor, scaleFactor);
+          ctx.drawImage(img, 0, 0, width, height);
+          URL.revokeObjectURL(url);
+
+          canvas.toBlob((pngBlob) => {
+            if (!pngBlob) return;
+            const pngUrl = URL.createObjectURL(pngBlob);
+            const a = document.createElement('a');
+            a.href = pngUrl;
+            a.download = `pele-diagram-${Date.now()}.png`;
+            a.click();
+            URL.revokeObjectURL(pngUrl);
+            showToast('2x PNG downloaded');
+          }, 'image/png');
+        };
+        img.src = url;
+      }
+
+      function copyTextToClipboard(text, successMsg) {
+        const temp = document.createElement('textarea');
+        temp.value = text;
+        temp.style.position = 'fixed';
+        temp.style.opacity = '0';
+        document.body.appendChild(temp);
+        temp.select();
+        try {
+          document.execCommand('copy');
+          showToast(successMsg);
+        } catch (err) {
+          showToast('Could not copy to clipboard');
+        }
+        document.body.removeChild(temp);
+      }
+
+      // --- 10. Event Listeners ---
+      elInput.addEventListener('input', (e) => {
+        state.code = e.target.value;
+        updateActiveTabData({ code: state.code });
+        renderDiagram(state.code, false);
+      });
+
+      document.getElementById('btn-new-tab').addEventListener('click', () => {
+        createNewTab();
+      });
+
+      // Keep line numbers vertically synchronized with textarea scroll
+      elInput.addEventListener('scroll', () => {
+        elLineNumbers.scrollTop = elInput.scrollTop;
+      });
+
+      // Support Tab indentation inside textarea
+      elInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Tab') {
+          e.preventDefault();
+          const start = elInput.selectionStart;
+          const end = elInput.selectionEnd;
+          elInput.value = elInput.value.substring(0, start) + '  ' + elInput.value.substring(end);
+          elInput.selectionStart = elInput.selectionEnd = start + 2;
+          state.code = elInput.value;
+          updateActiveTabData({ code: state.code });
+          renderDiagram(state.code, false);
+        }
+      });
+
+      document.getElementById('btn-toggle-editor').addEventListener('click', () => toggleEditor());
+      document.getElementById('btn-floating-edit').addEventListener('click', () => toggleEditor(true));
+      document.getElementById('btn-close-drawer-mobile').addEventListener('click', () => toggleEditor(false));
+      document.getElementById('btn-empty-open-editor').addEventListener('click', () => toggleEditor(true));
+
+      document.getElementById('btn-empty-sample').addEventListener('click', () => {
+        const sample = TEMPLATES.flowchart;
+        elInput.value = sample;
+        state.code = sample;
+        updateActiveTabData({ code: sample });
+        renderDiagram(sample, true);
+      });
+
+      document.getElementById('btn-clear-code').addEventListener('click', clearEditor);
+
+      document.getElementById('btn-copy-code').addEventListener('click', () => {
+        if (!elInput.value.trim()) {
+          showToast('Editor is empty');
+          return;
+        }
+        copyTextToClipboard(elInput.value, 'Mermaid syntax copied');
+      });
+
+      elStyleSelect.addEventListener('change', (e) => applyTheme(e.target.value));
+
+      elTemplateSelect.addEventListener('change', (e) => {
+        const selected = TEMPLATES[e.target.value];
+        if (!selected) return;
+        elInput.value = selected;
+        state.code = selected;
+        updateActiveTabData({ code: selected });
+        renderDiagram(selected, true);
+      });
+
+      // Zoom & Fit buttons
+      document.getElementById('btn-zoom-in').addEventListener('click', () => setZoom(state.scale * 1.2));
+      document.getElementById('btn-zoom-out').addEventListener('click', () => setZoom(state.scale / 1.2));
+      document.getElementById('btn-zoom-reset').addEventListener('click', () => setZoom(1));
+      document.getElementById('btn-fit-screen').addEventListener('click', fitDiagramToScreen);
+
+      // Zen mode buttons
+      document.getElementById('btn-zen-mode').addEventListener('click', () => toggleZenMode());
+      document.getElementById('btn-exit-zen').addEventListener('click', () => toggleZenMode(false));
+
+      // Export Popover toggle & items
+      document.getElementById('btn-export-menu').addEventListener('click', (e) => {
+        e.stopPropagation();
+        elExportPopover.classList.toggle('hidden');
+      });
+
+      document.addEventListener('click', (e) => {
+        if (!document.getElementById('export-menu-wrapper').contains(e.target)) {
+          elExportPopover.classList.add('hidden');
+        }
+      });
+
+      document.getElementById('btn-download-svg').addEventListener('click', () => {
+        elExportPopover.classList.add('hidden');
+        downloadSvg();
+      });
+
+      document.getElementById('btn-download-png').addEventListener('click', () => {
+        elExportPopover.classList.add('hidden');
+        downloadPng();
+      });
+
+      document.getElementById('btn-copy-svg').addEventListener('click', () => {
+        elExportPopover.classList.add('hidden');
+        const svg = getStandaloneSvgString();
+        if (!svg) return showToast('Nothing to copy');
+        copyTextToClipboard(svg, 'SVG markup copied');
+      });
+
+      // Shortcuts Modal
+      document.getElementById('btn-shortcuts').addEventListener('click', () => {
+        elShortcutsModal.classList.remove('hidden');
+      });
+      document.getElementById('btn-close-shortcuts').addEventListener('click', () => {
+        elShortcutsModal.classList.add('hidden');
+      });
+      document.getElementById('btn-done-shortcuts').addEventListener('click', () => {
+        elShortcutsModal.classList.add('hidden');
+      });
+      elShortcutsModal.addEventListener('click', (e) => {
+        if (e.target === elShortcutsModal) elShortcutsModal.classList.add('hidden');
+      });
+
+      // AI Fix & AI Settings Modal Listeners
+      elAiFixBtn.addEventListener('click', runAiFix);
+
+      document.getElementById('btn-ai-settings').addEventListener('click', () => {
+        document.getElementById('ai-api-endpoint').value = state.aiConfig.endpoint;
+        document.getElementById('ai-api-key').value = state.aiConfig.apiKey;
+        document.getElementById('ai-api-model').value = state.aiConfig.model;
+        elAiSettingsModal.classList.remove('hidden');
+      });
+
+      document.getElementById('btn-close-ai-settings').addEventListener('click', () => {
+        elAiSettingsModal.classList.add('hidden');
+      });
+
+      elAiSettingsModal.addEventListener('click', (e) => {
+        if (e.target === elAiSettingsModal) elAiSettingsModal.classList.add('hidden');
+      });
+
+      document.getElementById('btn-save-ai-settings').addEventListener('click', () => {
+        state.aiConfig.endpoint = document.getElementById('ai-api-endpoint').value.trim() || 'https://api.openai.com/v1/chat/completions';
+        state.aiConfig.apiKey = document.getElementById('ai-api-key').value.trim();
+        state.aiConfig.model = document.getElementById('ai-api-model').value.trim() || 'gpt-4o-mini';
+        localStorage.setItem(STORAGE_KEY_AI, JSON.stringify(state.aiConfig));
+        elAiSettingsModal.classList.add('hidden');
+        showToast('AI assistant settings saved');
+      });
+
+      document.getElementById('btn-reset-ai-settings').addEventListener('click', () => {
+        state.aiConfig = {
+          endpoint: 'https://api.openai.com/v1/chat/completions',
+          apiKey: '',
+          model: 'gpt-4o-mini'
+        };
+        localStorage.removeItem(STORAGE_KEY_AI);
+        elAiSettingsModal.classList.add('hidden');
+        showToast('Switched to built-in offline AI heuristics');
+      });
+
+      // Global Keyboard Shortcuts
+      window.addEventListener('keydown', (e) => {
+        const isMod = e.metaKey || e.ctrlKey;
+        const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+        const isTyping = tag === 'textarea' || tag === 'input' || tag === 'select' || Boolean(e.target && e.target.isContentEditable);
+
+        // Escape closes modals/popovers, exits Zen Mode, or toggles the Editor Drawer
+        if (e.key === 'Escape') {
+          if (!elShortcutsModal.classList.contains('hidden')) {
+            elShortcutsModal.classList.add('hidden');
+            return;
+          }
+          if (!elAiSettingsModal.classList.contains('hidden')) {
+            elAiSettingsModal.classList.add('hidden');
+            return;
+          }
+          if (!elExportPopover.classList.contains('hidden')) {
+            elExportPopover.classList.add('hidden');
+            return;
+          }
+          if (state.isZenMode) {
+            toggleZenMode(false);
+            return;
+          }
+          e.preventDefault();
+          toggleEditor();
+          return;
+        }
+
+        // Ctrl/Cmd + E -> Toggle Editor
+        if (isMod && e.key.toLowerCase() === 'e') {
+          e.preventDefault();
+          toggleEditor();
+          return;
+        }
+
+        // Ctrl/Cmd + Alt + N -> Create New Diagram Tab
+        if (isMod && e.altKey && e.key.toLowerCase() === 'n') {
+          e.preventDefault();
+          createNewTab();
+          return;
+        }
+
+        // Ctrl/Cmd + \ -> Toggle Zen Mode
+        if (isMod && e.key === '\\') {
+          e.preventDefault();
+          toggleZenMode();
+          return;
+        }
+
+        // Ctrl/Cmd + 1 -> Fit Diagram to Screen
+        if (isMod && e.key === '1') {
+          e.preventDefault();
+          fitDiagramToScreen();
+          return;
+        }
+
+        // Ctrl/Cmd + 0 -> Reset Zoom to 100%
+        if (isMod && e.key === '0') {
+          e.preventDefault();
+          setZoom(1);
+          return;
+        }
+
+        // Ctrl/Cmd + Shift + X -> Clear Editor Text
+        if (isMod && e.shiftKey && e.key.toLowerCase() === 'x') {
+          e.preventDefault();
+          clearEditor();
+          return;
+        }
+
+        // Ctrl/Cmd + Shift + F -> AI Fix Syntax Error
+        if (isMod && e.shiftKey && e.key.toLowerCase() === 'f') {
+          e.preventDefault();
+          if (!elErrorBanner.classList.contains('hidden')) {
+            runAiFix();
+          }
+          return;
+        }
+
+        // Single-key shortcuts when NOT typing inside an input/textarea/select
+        if (!isTyping && !isMod) {
+          if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) {
+            e.preventDefault();
+            const step = e.shiftKey ? 120 : 40;
+            if (e.key === 'ArrowUp') state.panY += step;
+            else if (e.key === 'ArrowDown') state.panY -= step;
+            else if (e.key === 'ArrowLeft') state.panX += step;
+            else if (e.key === 'ArrowRight') state.panX -= step;
+            applyTransform();
+          } else if (e.key === '?') {
+            e.preventDefault();
+            elShortcutsModal.classList.toggle('hidden');
+          } else if (e.key === '=' || e.key === '+') {
+            e.preventDefault();
+            setZoom(state.scale * 1.15);
+          } else if (e.key === '-' || e.key === '_') {
+            e.preventDefault();
+            setZoom(state.scale / 1.15);
+          }
+        }
+      });
+
+      // --- 11. Bootstrap & Initialization ---
+      function initApp() {
+        // Restore saved theme
+        const savedTheme = localStorage.getItem(STORAGE_KEY_THEME);
+        if (savedTheme && ['theme-executive', 'theme-paper', 'theme-blueprint', 'theme-sage'].includes(savedTheme)) {
+          state.theme = savedTheme;
+          elStyleSelect.value = savedTheme;
+          elDiagramCard.classList.remove('theme-executive', 'theme-paper', 'theme-blueprint', 'theme-sage');
+          elDiagramCard.classList.add(savedTheme);
+        }
+
+        // Restore saved AI settings
+        try {
+          const savedAi = JSON.parse(localStorage.getItem(STORAGE_KEY_AI) || 'null');
+          if (savedAi && typeof savedAi === 'object') {
+            state.aiConfig = { ...state.aiConfig, ...savedAi };
+          }
+        } catch (_) {}
+
+        // Restore saved drawer dimensions
+        const savedW = parseInt(localStorage.getItem(STORAGE_KEY_DRAWER_W) || '', 10);
+        if (!Number.isNaN(savedW) && savedW >= 260) {
+          state.drawerWidth = savedW;
+        }
+        const savedH = parseFloat(localStorage.getItem(STORAGE_KEY_DRAWER_H) || '');
+        if (!Number.isNaN(savedH) && savedH >= 20 && savedH <= 88) {
+          state.drawerHeightVh = savedH;
+        }
+
+        // Restore persisted tabs or migrate legacy single-diagram storage
+        let loadedTabs = [];
+        try {
+          const rawTabs = JSON.parse(localStorage.getItem(STORAGE_KEY_TABS) || 'null');
+          if (Array.isArray(rawTabs) && rawTabs.length > 0) {
+            loadedTabs = rawTabs;
+          }
+        } catch (_) {}
+
+        if (loadedTabs.length === 0) {
+          const legacyCode = localStorage.getItem(STORAGE_KEY_CODE);
+          loadedTabs = [
+            {
+              id: 'tab_default_1',
+              title: 'Order Flow',
+              code: legacyCode !== null ? legacyCode : TEMPLATES.flowchart,
+              theme: state.theme,
+              updatedAt: Date.now()
+            },
+            {
+              id: 'tab_default_2',
+              title: 'Auth API',
+              code: TEMPLATES.sequence,
+              theme: state.theme,
+              updatedAt: Date.now()
+            }
+          ];
+        }
+
+        state.tabs = loadedTabs;
+        const savedActiveId = localStorage.getItem(STORAGE_KEY_ACTIVE_TAB);
+        const validActive = state.tabs.find(t => t.id === savedActiveId) || state.tabs[0];
+        state.activeTabId = validActive.id;
+
+        initDrawerResizing();
+        updateDrawerUI();
+        selectTab(state.activeTabId, true);
+
+        // Keep layout responsive on viewport resize
+        window.addEventListener('resize', () => {
+          applySavedDrawerDimensions();
+        });
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initApp);
+      } else {
+        initApp();
+      }
+    })();
+  </script>
+</body>
+</html>
