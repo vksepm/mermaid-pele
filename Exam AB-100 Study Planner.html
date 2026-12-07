@@ -1,0 +1,1098 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Exam AB-100 Study Planner</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+    .task-checkbox:checked + .task-label {
+      text-decoration: line-through;
+      color: #94a3b8;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+  <!-- Toast / Message Box (Replaces alert/confirm) -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Confirmation Modal -->
+  <div id="resetModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 max-w-md w-full p-6 transform transition-all">
+      <div class="flex items-center gap-3 text-amber-600 mb-3">
+        <div class="p-2.5 bg-amber-50 rounded-xl">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+          </svg>
+        </div>
+        <h3 class="text-lg font-semibold text-slate-900">Reset Study Progress?</h3>
+      </div>
+      <p class="text-sm text-slate-600 mb-6 leading-relaxed">
+        This will clear all completed checkboxes and study notes across your 11-day Exam AB-100 schedule. This action cannot be undone.
+      </p>
+      <div class="flex justify-end gap-3">
+        <button id="cancelResetBtn" class="px-4 py-2.5 text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors">
+          Cancel
+        </button>
+        <button id="confirmResetBtn" class="px-4 py-2.5 text-sm font-medium text-white bg-rose-600 hover:bg-rose-700 rounded-xl shadow-xs transition-colors">
+          Reset Everything
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Wrapper -->
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10">
+
+    <!-- Header -->
+    <header class="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-6 sm:p-8 mb-6">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+        <div>
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-semibold tracking-wide uppercase mb-3">
+            <span class="w-2 h-2 rounded-full bg-indigo-600"></span>
+            Microsoft Certification Prep • Exam AB-100
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
+            Architect AI Solutions for Business Productivity
+          </h1>
+          <p class="text-slate-500 mt-1.5 text-sm sm:text-base">
+            11-Day Study Schedule (~1 hr/day) • <span class="font-medium text-slate-700">Dec 7 – Dec 17, 2026</span>
+          </p>
+        </div>
+
+        <!-- Action Controls -->
+        <div class="flex flex-wrap items-center gap-3">
+          <div class="flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2">
+            <label for="startDateInput" class="text-xs font-medium text-slate-500 whitespace-nowrap">Start Date:</label>
+            <input
+              type="date"
+              id="startDateInput"
+              value="2026-12-07"
+              class="text-sm font-semibold text-slate-800 bg-transparent focus:outline-none cursor-pointer"
+            />
+          </div>
+          <button
+            id="exportBtn"
+            class="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 hover:border-slate-300 rounded-xl transition-all shadow-2xs"
+            title="Copy progress summary to clipboard"
+          >
+            <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
+            </svg>
+            Copy Summary
+          </button>
+          <button
+            id="openResetModalBtn"
+            class="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-rose-600 bg-rose-50/70 hover:bg-rose-100/80 rounded-xl transition-colors"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            Reset
+          </button>
+        </div>
+      </div>
+
+      <!-- KPI & Canvas Analytics Section -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mt-8 pt-6 border-t border-slate-100">
+        
+        <!-- Left Stats Column -->
+        <div class="lg:col-span-5 grid grid-cols-2 gap-4">
+          <div class="bg-slate-50/80 rounded-2xl p-4 border border-slate-100 flex flex-col justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Overall Completion</span>
+            <div class="mt-2 flex items-baseline gap-2">
+              <span id="statPercent" class="text-3xl font-bold text-indigo-600">0%</span>
+              <span id="statTasks" class="text-xs font-medium text-slate-500">0 / 16 units</span>
+            </div>
+            <div class="w-full bg-slate-200/80 rounded-full h-2 mt-3 overflow-hidden">
+              <div id="overallProgressBar" class="bg-indigo-600 h-2 rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <div class="bg-slate-50/80 rounded-2xl p-4 border border-slate-100 flex flex-col justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Time Completed</span>
+            <div class="mt-2">
+              <span id="statTimeDone" class="text-2xl sm:text-3xl font-bold text-slate-800">0m</span>
+              <span class="text-xs font-medium text-slate-500 block mt-0.5">of 11h 24m (684m)</span>
+            </div>
+            <span id="statTimeLeft" class="text-xs font-medium text-emerald-600 mt-2">11h 24m remaining</span>
+          </div>
+
+          <div class="bg-slate-50/80 rounded-2xl p-4 border border-slate-100 flex flex-col justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Days Completed</span>
+            <div class="mt-2 flex items-baseline gap-2">
+              <span id="statDaysDone" class="text-3xl font-bold text-slate-800">0</span>
+              <span class="text-sm font-medium text-slate-500">/ 11 days</span>
+            </div>
+            <span id="statTargetFinish" class="text-xs text-slate-500 mt-2">Target: Dec 17, 2026</span>
+          </div>
+
+          <div class="bg-slate-50/80 rounded-2xl p-4 border border-slate-100 flex flex-col justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Next Up</span>
+            <div class="mt-1">
+              <p id="statNextUp" class="text-sm font-semibold text-slate-800 line-clamp-2 leading-snug">
+                Day 1: Foundations & Requirements
+              </p>
+            </div>
+            <span id="statNextDate" class="text-xs font-medium text-indigo-600 mt-2">Mon, Dec 7</span>
+          </div>
+        </div>
+
+        <!-- Right Interactive HTML5 Canvas Chart -->
+        <div class="lg:col-span-7 bg-slate-50/60 rounded-2xl p-4 sm:p-5 border border-slate-200/70 flex flex-col">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <h2 class="text-sm font-semibold text-slate-800">Daily Study Burndown & Pacing (Canvas)</h2>
+              <p class="text-xs text-slate-500">Click any day bar on the chart to jump to that day's checklist</p>
+            </div>
+            <div class="flex items-center gap-4 text-xs font-medium text-slate-600">
+              <span class="inline-flex items-center gap-1.5">
+                <span class="w-2.5 h-2.5 rounded-xs bg-emerald-500"></span> Completed
+              </span>
+              <span class="inline-flex items-center gap-1.5">
+                <span class="w-2.5 h-2.5 rounded-xs bg-indigo-500"></span> In Progress
+              </span>
+              <span class="inline-flex items-center gap-1.5">
+                <span class="w-2.5 h-2.5 rounded-xs bg-slate-300"></span> Planned
+              </span>
+            </div>
+          </div>
+          <div id="canvasContainer" class="relative w-full h-48 sm:h-52">
+            <canvas id="progressCanvas" class="w-full h-full block cursor-pointer rounded-xl"></canvas>
+          </div>
+        </div>
+
+      </div>
+    </header>
+
+    <!-- Filter Tabs & Search -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
+      <div class="inline-flex p-1 bg-white border border-slate-200/80 rounded-xl shadow-2xs self-start">
+        <button data-filter="all" class="filter-btn px-3.5 py-1.5 text-xs sm:text-sm font-medium rounded-lg bg-indigo-600 text-white transition-all">
+          All Days (11)
+        </button>
+        <button data-filter="pending" class="filter-btn px-3.5 py-1.5 text-xs sm:text-sm font-medium rounded-lg text-slate-600 hover:text-slate-900 transition-all">
+          Remaining
+        </button>
+        <button data-filter="completed" class="filter-btn px-3.5 py-1.5 text-xs sm:text-sm font-medium rounded-lg text-slate-600 hover:text-slate-900 transition-all">
+          Completed
+        </button>
+      </div>
+
+      <div class="text-xs text-slate-500 flex items-center gap-1.5">
+        <svg class="w-4 h-4 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+        </svg>
+        Progress auto-saves locally in your browser
+      </div>
+    </div>
+
+    <!-- 11-Day Schedule Cards Grid -->
+    <main id="scheduleGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+      <!-- Cards injected dynamically by JS -->
+    </main>
+
+  </div>
+
+  <script>
+    /**
+     * Exam AB-100 11-Day Study Plan Data
+     * Total duration: 684 minutes (11 hrs 24 mins)
+     */
+    const STUDY_PLAN = [
+      {
+        day: 1,
+        title: "Foundations & Requirements",
+        focus: "Core agentic AI concepts, stakeholder discovery, and business value alignment.",
+        tasks: [
+          {
+            id: "d1-t1",
+            title: "Introduction to agentic AI business solutions",
+            meta: "8 units • 24 min",
+            mins: 24,
+            url: "https://learn.microsoft.com/en-us/training/modules/introduction-agentic-ai-business-solution-architecture/"
+          },
+          {
+            id: "d1-t2",
+            title: "Analyze requirements for AI-powered business solutions",
+            meta: "6 units • 25 min",
+            mins: 25,
+            url: "https://learn.microsoft.com/en-us/training/modules/analyze-requirements-ai-powered-business-solutions/"
+          }
+        ]
+      },
+      {
+        day: 2,
+        title: "Enterprise AI Strategy (Part 1)",
+        focus: "Cloud Adoption Framework alignment and AI strategy foundations.",
+        tasks: [
+          {
+            id: "d2-t1",
+            title: "Design overall AI strategy for business solutions (Units 1–7)",
+            meta: "Part 1 of 3 • 58 min",
+            mins: 58,
+            url: "https://learn.microsoft.com/en-us/training/modules/design-overall-ai-strategy-business-solutions/"
+          }
+        ]
+      },
+      {
+        day: 3,
+        title: "Enterprise AI Strategy (Part 2)",
+        focus: "Organizational readiness, governance operating models, and lifecycle alignment.",
+        tasks: [
+          {
+            id: "d3-t1",
+            title: "Design overall AI strategy for business solutions (Units 8–13)",
+            meta: "Part 2 of 3 • 57 min",
+            mins: 57,
+            url: "https://learn.microsoft.com/en-us/training/modules/design-overall-ai-strategy-business-solutions/"
+          }
+        ]
+      },
+      {
+        day: 4,
+        title: "Strategy Wrap-Up & ROI Evaluation",
+        focus: "Completing strategy patterns and evaluating TCO/ROI for AI investments.",
+        tasks: [
+          {
+            id: "d4-t1",
+            title: "Design overall AI strategy for business solutions (Units 14–19)",
+            meta: "Part 3 of 3 • 50 min",
+            mins: 50,
+            url: "https://learn.microsoft.com/en-us/training/modules/design-overall-ai-strategy-business-solutions/"
+          },
+          {
+            id: "d4-t2",
+            title: "Evaluate costs and benefits of AI solutions",
+            meta: "7 units • 34 min",
+            mins: 34,
+            url: "https://learn.microsoft.com/en-us/training/modules/evaluate-costs-benefits-ai-powered-business-solution/"
+          }
+        ]
+      },
+      {
+        day: 5,
+        title: "Core Agent Architecture (Part 1)",
+        focus: "Agent design patterns and matching use cases across Dynamics 365 & Copilot.",
+        tasks: [
+          {
+            id: "d5-t1",
+            title: "Design AI agents for business solutions (Units 1–7)",
+            meta: "Part 1 of 3 • 55 min",
+            mins: 55,
+            url: "https://learn.microsoft.com/en-us/training/modules/design-ai-agents-business-solutions/"
+          }
+        ]
+      },
+      {
+        day: 6,
+        title: "Core Agent Architecture (Part 2)",
+        focus: "Grounding, memory, knowledge sources, and orchestration flows.",
+        tasks: [
+          {
+            id: "d6-t1",
+            title: "Design AI agents for business solutions (Units 8–14)",
+            meta: "Part 2 of 3 • 55 min",
+            mins: 55,
+            url: "https://learn.microsoft.com/en-us/training/modules/design-ai-agents-business-solutions/"
+          }
+        ]
+      },
+      {
+        day: 7,
+        title: "Core Agent Architecture (Part 3)",
+        focus: "Actions, connectors, multi-agent collaboration, and knowledge check.",
+        tasks: [
+          {
+            id: "d7-t1",
+            title: "Design AI agents for business solutions (Units 15–21)",
+            meta: "Part 3 of 3 • 51 min",
+            mins: 51,
+            url: "https://learn.microsoft.com/en-us/training/modules/design-ai-agents-business-solutions/"
+          }
+        ]
+      },
+      {
+        day: 8,
+        title: "Solution Extensibility",
+        focus: "Customizing and extending Microsoft Copilot and Power Platform solutions securely.",
+        tasks: [
+          {
+            id: "d8-t1",
+            title: "Design extensibility of AI solutions",
+            meta: "10 units • 48 min",
+            mins: 48,
+            url: "https://learn.microsoft.com/en-us/training/modules/design-extensibility-ai-solutions/"
+          }
+        ]
+      },
+      {
+        day: 9,
+        title: "Prebuilt Agents & Orchestration",
+        focus: "Configuring and orchestrating out-of-the-box Dynamics 365 and M365 Copilot agents.",
+        tasks: [
+          {
+            id: "d9-t1",
+            title: "Orchestrate configuration of prebuilt agents and apps",
+            meta: "10 units • 57 min",
+            mins: 57,
+            url: "https://learn.microsoft.com/en-us/training/modules/orchestrate-configuration-prebuilt-agents-apps/"
+          }
+        ]
+      },
+      {
+        day: 10,
+        title: "Monitoring, Tuning & Testing",
+        focus: "Telemetry, observability, evaluation benchmarks, and testing non-deterministic AI.",
+        tasks: [
+          {
+            id: "d10-t1",
+            title: "Monitor, analyze, and tune AI agents",
+            meta: "8 units • 36 min",
+            mins: 36,
+            url: "https://learn.microsoft.com/en-us/training/modules/analyze-monitor-tune-ai-powered-business-solutions/"
+          },
+          {
+            id: "d10-t2",
+            title: "Manage testing AI-powered business solutions",
+            meta: "8 units • 35 min",
+            mins: 35,
+            url: "https://learn.microsoft.com/en-us/training/modules/manage-testing-ai-powered-business-solutions/"
+          }
+        ]
+      },
+      {
+        day: 11,
+        title: "ALM, Security & Responsible AI",
+        focus: "Environment promotion, CI/CD, RBAC, data boundaries, and compliance controls.",
+        tasks: [
+          {
+            id: "d11-t1",
+            title: "Design ALM process for AI-powered business solutions",
+            meta: "9 units • 46 min",
+            mins: 46,
+            url: "https://learn.microsoft.com/en-us/training/modules/design-alm-process-ai-powered-business-solutions/"
+          },
+          {
+            id: "d11-t2",
+            title: "Design responsible AI security, governance, risk management, and compliance",
+            meta: "11 units • 53 min",
+            mins: 53,
+            url: "https://learn.microsoft.com/en-us/training/modules/design-responsible-ai-security-governance-risk-management-compliance/"
+          }
+        ]
+      }
+    ];
+
+    const STORAGE_KEY = "ab100_study_planner_v1";
+
+    // Application State
+    let state = {
+      startDate: "2026-12-07",
+      completedTasks: {},
+      notes: {},
+      filter: "all",
+      hoveredDayIndex: -1
+    };
+
+    // Load persisted state safely
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state.startDate = parsed.startDate || "2026-12-07";
+          state.completedTasks = parsed.completedTasks || {};
+          state.notes = parsed.notes || {};
+        }
+      } catch (err) {
+        console.warn("Unable to read saved progress:", err);
+      }
+    }
+
+    // Save state safely
+    function saveState() {
+      try {
+        localStorage.setItem(
+          STORAGE_KEY,
+          JSON.stringify({
+            startDate: state.startDate,
+            completedTasks: state.completedTasks,
+            notes: state.notes
+          })
+        );
+      } catch (err) {
+        console.warn("Unable to save progress:", err);
+      }
+    }
+
+    // Format minutes into "Xh Ym" or "Ym"
+    function formatDuration(mins) {
+      const h = Math.floor(mins / 60);
+      const m = mins % 60;
+      if (h === 0) return `${m}m`;
+      if (m === 0) return `${h}h`;
+      return `${h}h ${m}m`;
+    }
+
+    // Parse YYYY-MM-DD in local time without timezone shift
+    function getDayDate(offsetDays) {
+      const [y, m, d] = state.startDate.split("-").map(Number);
+      const date = new Date(y, m - 1, d + offsetDays);
+      return date;
+    }
+
+    function formatDateShort(dateObj) {
+      return dateObj.toLocaleDateString("en-US", {
+        weekday: "short",
+        month: "short",
+        day: "numeric"
+      });
+    }
+
+    function formatWeekdayLong(dateObj) {
+      return dateObj.toLocaleDateString("en-US", {
+        weekday: "long"
+      });
+    }
+
+    function formatWeekdayShort(dateObj) {
+      return dateObj.toLocaleDateString("en-US", {
+        weekday: "short"
+      });
+    }
+
+    function formatDateFull(dateObj) {
+      return dateObj.toLocaleDateString("en-US", {
+        month: "short",
+        day: "numeric",
+        year: "numeric"
+      });
+    }
+
+    // Toast notification helper
+    function showToast(message, type = "info") {
+      const container = document.getElementById("toastContainer");
+      const toast = document.createElement("div");
+      const colors =
+        type === "success"
+          ? "bg-slate-900 text-white border-slate-800"
+          : "bg-white text-slate-800 border-slate-200";
+      toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl border shadow-lg text-sm font-medium transform transition-all duration-300 translate-y-2 opacity-0 ${colors}`;
+      toast.innerHTML = `
+        <span class="w-2 h-2 rounded-full ${type === "success" ? "bg-emerald-400" : "bg-indigo-500"}"></span>
+        <span>${message}</span>
+      `;
+      container.appendChild(toast);
+      requestAnimationFrame(() => {
+        toast.classList.remove("translate-y-2", "opacity-0");
+      });
+      setTimeout(() => {
+        toast.classList.add("translate-y-2", "opacity-0");
+        setTimeout(() => toast.remove(), 300);
+      }, 2600);
+    }
+
+    // Compute progress statistics
+    function calculateStats() {
+      let totalTasks = 0;
+      let doneTasks = 0;
+      let totalMins = 0;
+      let doneMins = 0;
+      let daysCompleted = 0;
+      let nextDay = null;
+
+      STUDY_PLAN.forEach((dayObj, idx) => {
+        let dayAllDone = true;
+        dayObj.tasks.forEach((t) => {
+          totalTasks++;
+          totalMins += t.mins;
+          if (state.completedTasks[t.id]) {
+            doneTasks++;
+            doneMins += t.mins;
+          } else {
+            dayAllDone = false;
+          }
+        });
+        if (dayAllDone) {
+          daysCompleted++;
+        } else if (!nextDay) {
+          nextDay = { ...dayObj, date: getDayDate(idx) };
+        }
+      });
+
+      const percent = totalMins > 0 ? Math.round((doneMins / totalMins) * 100) : 0;
+      return {
+        totalTasks,
+        doneTasks,
+        totalMins,
+        doneMins,
+        remainingMins: totalMins - doneMins,
+        daysCompleted,
+        percent,
+        nextDay
+      };
+    }
+
+    // Update KPI cards
+    function updateStatsUI() {
+      const stats = calculateStats();
+      document.getElementById("statPercent").textContent = `${stats.percent}%`;
+      document.getElementById("statTasks").textContent = `${stats.doneTasks} / ${stats.totalTasks} items`;
+      document.getElementById("overallProgressBar").style.width = `${stats.percent}%`;
+
+      document.getElementById("statTimeDone").textContent = formatDuration(stats.doneMins);
+      document.getElementById("statTimeLeft").textContent =
+        stats.remainingMins === 0 ? "All modules completed!" : `${formatDuration(stats.remainingMins)} remaining`;
+
+      document.getElementById("statDaysDone").textContent = stats.daysCompleted;
+      const endDate = getDayDate(STUDY_PLAN.length - 1);
+      document.getElementById("statTargetFinish").textContent = `Target: ${formatDateFull(endDate)}`;
+
+      if (stats.nextDay) {
+        document.getElementById("statNextUp").textContent = `Day ${stats.nextDay.day}: ${stats.nextDay.title}`;
+        document.getElementById("statNextDate").textContent = formatDateShort(stats.nextDay.date);
+      } else {
+        document.getElementById("statNextUp").textContent = "Ready for Exam AB-100!";
+        document.getElementById("statNextDate").textContent = "100% Complete";
+      }
+    }
+
+    // Render the 11-Day Cards
+    function renderScheduleCards() {
+      const grid = document.getElementById("scheduleGrid");
+      grid.innerHTML = "";
+
+      const todayStr = new Date().toISOString().slice(0, 10);
+
+      STUDY_PLAN.forEach((dayObj, idx) => {
+        const dayDate = getDayDate(idx);
+        const dayDateISO = `${dayDate.getFullYear()}-${String(dayDate.getMonth() + 1).padStart(2, "0")}-${String(dayDate.getDate()).padStart(2, "0")}`;
+        const isToday = dayDateISO === todayStr;
+
+        const dayTotalMins = dayObj.tasks.reduce((sum, t) => sum + t.mins, 0);
+        const dayDoneMins = dayObj.tasks.reduce(
+          (sum, t) => sum + (state.completedTasks[t.id] ? t.mins : 0),
+          0
+        );
+        const isDayComplete = dayDoneMins === dayTotalMins;
+        const isDayPartial = dayDoneMins > 0 && !isDayComplete;
+
+        // Filter visibility
+        if (state.filter === "completed" && !isDayComplete) return;
+        if (state.filter === "pending" && isDayComplete) return;
+
+        const card = document.createElement("article");
+        card.id = `day-card-${dayObj.day}`;
+        card.className = `bg-white rounded-2xl border transition-all duration-200 flex flex-col justify-between p-5 ${
+          isDayComplete
+            ? "border-emerald-200/90 bg-emerald-50/15 shadow-2xs"
+            : isToday
+            ? "border-indigo-300 ring-2 ring-indigo-500/15 shadow-sm"
+            : "border-slate-200/80 hover:border-slate-300 shadow-2xs"
+        }`;
+
+        // Build tasks HTML
+        const tasksHTML = dayObj.tasks
+          .map((t) => {
+            const checked = !!state.completedTasks[t.id];
+            return `
+              <div class="group flex items-start gap-3 p-2.5 rounded-xl hover:bg-slate-50 transition-colors border border-transparent hover:border-slate-100">
+                <input
+                  type="checkbox"
+                  id="${t.id}"
+                  data-task-id="${t.id}"
+                  ${checked ? "checked" : ""}
+                  class="task-checkbox mt-0.5 w-4 h-4 rounded-sm border-slate-300 text-indigo-600 focus:ring-indigo-500 cursor-pointer shrink-0"
+                />
+                <div class="flex-1 min-w-0">
+                  <label for="${t.id}" class="task-label block text-sm font-medium text-slate-800 leading-snug cursor-pointer select-none transition-colors">
+                    ${t.title}
+                  </label>
+                  <div class="flex items-center justify-between gap-2 mt-1.5">
+                    <span class="text-xs text-slate-400 font-medium">${t.meta}</span>
+                    <a
+                      href="${t.url}"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="inline-flex items-center gap-1 text-xs font-medium text-indigo-600 hover:text-indigo-700 hover:underline"
+                    >
+                      Open Learn
+                      <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                      </svg>
+                    </a>
+                  </div>
+                </div>
+              </div>
+            `;
+          })
+          .join("");
+
+        const savedNote = state.notes[dayObj.day] || "";
+
+        card.innerHTML = `
+          <div>
+            <!-- Card Top Meta -->
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="px-2.5 py-1 rounded-lg text-xs font-bold whitespace-nowrap shrink-0 ${
+                  isDayComplete
+                    ? "bg-emerald-100 text-emerald-800"
+                    : isDayPartial
+                    ? "bg-indigo-100 text-indigo-800"
+                    : "bg-slate-100 text-slate-700"
+                }">
+                  Day ${dayObj.day}
+                </span>
+                <span class="text-xs font-semibold text-slate-700 whitespace-nowrap truncate">${formatWeekdayLong(dayDate)}, ${dayDate.toLocaleDateString("en-US", { month: "short", day: "numeric" })}</span>
+                ${
+                  isToday
+                    ? `<span class="px-2 py-0.5 rounded-full bg-indigo-600 text-white text-[10px] font-bold uppercase tracking-wider shrink-0">Today</span>`
+                    : ""
+                }
+              </div>
+              <span class="text-xs font-semibold whitespace-nowrap shrink-0 ${
+                isDayComplete ? "text-emerald-600" : "text-slate-500"
+              }">
+                ${formatDuration(dayDoneMins)} / ${formatDuration(dayTotalMins)}
+              </span>
+            </div>
+
+            <!-- Title & Focus -->
+            <h3 class="text-base font-bold text-slate-900 leading-snug">${dayObj.title}</h3>
+            <p class="text-xs text-slate-500 mt-1 leading-relaxed">${dayObj.focus}</p>
+
+            <!-- Checklist -->
+            <div class="mt-4 space-y-1.5">
+              ${tasksHTML}
+            </div>
+          </div>
+
+          <!-- Footer: Notes & Quick Complete -->
+          <div class="mt-4 pt-3 border-t border-slate-100">
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <button
+                type="button"
+                data-toggle-note="${dayObj.day}"
+                class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 hover:text-slate-800 transition-colors"
+              >
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                </svg>
+                ${savedNote ? "Edit Study Notes" : "Add Study Notes"}
+              </button>
+
+              <button
+                type="button"
+                data-complete-day="${dayObj.day}"
+                class="text-xs font-semibold px-2.5 py-1 rounded-lg transition-colors ${
+                  isDayComplete
+                    ? "text-emerald-700 bg-emerald-50 hover:bg-emerald-100"
+                    : "text-indigo-600 bg-indigo-50/70 hover:bg-indigo-100"
+                }"
+              >
+                ${isDayComplete ? "✓ Completed" : "Mark Day Done"}
+              </button>
+            </div>
+
+            <div id="note-box-${dayObj.day}" class="${savedNote ? "" : "hidden"} mt-2">
+              <textarea
+                rows="2"
+                data-note-input="${dayObj.day}"
+                placeholder="Key takeaways, architecture notes, or questions..."
+                class="w-full text-xs text-slate-700 bg-slate-50 border border-slate-200 rounded-xl p-2.5 focus:outline-none focus:border-indigo-400 focus:bg-white transition-colors resize-none"
+              >${savedNote}</textarea>
+            </div>
+          </div>
+        `;
+
+        grid.appendChild(card);
+      });
+
+      if (grid.children.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full bg-white rounded-2xl border border-slate-200 p-10 text-center">
+            <p class="text-sm font-medium text-slate-600">No study days match the selected filter.</p>
+          </div>
+        `;
+      }
+    }
+
+    /**
+     * Interactive HTML5 Canvas Chart
+     * Renders daily planned vs completed minutes + cumulative progress curve
+     */
+    let barHitRegions = [];
+
+    function drawProgressCanvas() {
+      const canvas = document.getElementById("progressCanvas");
+      const container = document.getElementById("canvasContainer");
+      if (!canvas || !container) return;
+
+      const dpr = window.devicePixelRatio || 1;
+      const rect = container.getBoundingClientRect();
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+
+      const ctx = canvas.getContext("2d");
+      ctx.scale(dpr, dpr);
+
+      const width = rect.width;
+      const height = rect.height;
+
+      // Clear canvas
+      ctx.clearRect(0, 0, width, height);
+
+      const padLeft = 36;
+      const padRight = 16;
+      const padTop = 18;
+      const padBottom = 42;
+      const chartW = width - padLeft - padRight;
+      const chartH = height - padTop - padBottom;
+
+      // Max minutes per day (Day 11 is 99m, so 110m gives clean headroom)
+      const maxMins = 110;
+
+      // Horizontal gridlines & Y-axis labels
+      ctx.font = "500 10px Inter, sans-serif";
+      ctx.textAlign = "right";
+      ctx.textBaseline = "middle";
+
+      [0, 30, 60, 90].forEach((val) => {
+        const y = padTop + chartH - (val / maxMins) * chartH;
+        ctx.strokeStyle = val === 60 ? "#c7d2fe" : "#e2e8f0";
+        ctx.lineWidth = val === 60 ? 1.2 : 1;
+        if (val === 60) ctx.setLineDash([4, 4]);
+        else ctx.setLineDash([]);
+
+        ctx.beginPath();
+        ctx.moveTo(padLeft, y);
+        ctx.lineTo(width - padRight, y);
+        ctx.stroke();
+
+        ctx.fillStyle = val === 60 ? "#4f46e5" : "#94a3b8";
+        ctx.fillText(`${val}m`, padLeft - 6, y);
+      });
+      ctx.setLineDash([]);
+
+      // Calculate daily data
+      const daysData = STUDY_PLAN.map((d, idx) => {
+        const dateObj = getDayDate(idx);
+        const planned = d.tasks.reduce((s, t) => s + t.mins, 0);
+        const done = d.tasks.reduce((s, t) => s + (state.completedTasks[t.id] ? t.mins : 0), 0);
+        return {
+          day: d.day,
+          weekdayShort: formatWeekdayShort(dateObj),
+          dateLabel: dateObj.toLocaleDateString("en-US", { month: "short", day: "numeric" }),
+          planned,
+          done
+        };
+      });
+
+      const count = daysData.length;
+      const slotW = chartW / count;
+      const barW = Math.min(28, Math.max(12, slotW * 0.56));
+      barHitRegions = [];
+
+      // Draw bars
+      daysData.forEach((item, i) => {
+        const centerX = padLeft + slotW * i + slotW / 2;
+        const x = centerX - barW / 2;
+
+        const plannedH = (item.planned / maxMins) * chartH;
+        const plannedY = padTop + chartH - plannedH;
+
+        const doneH = (item.done / maxMins) * chartH;
+        const doneY = padTop + chartH - doneH;
+
+        // Store hit region for click/hover
+        barHitRegions.push({
+          day: item.day,
+          x: padLeft + slotW * i,
+          w: slotW,
+          y: padTop,
+          h: chartH,
+          item
+        });
+
+        // Hover highlight column
+        if (state.hoveredDayIndex === i) {
+          ctx.fillStyle = "rgba(99, 102, 241, 0.06)";
+          ctx.beginPath();
+          ctx.roundRect(padLeft + slotW * i + 2, padTop, slotW - 4, chartH, 6);
+          ctx.fill();
+        }
+
+        // Planned background bar
+        ctx.fillStyle = "#e2e8f0";
+        ctx.beginPath();
+        ctx.roundRect(x, plannedY, barW, plannedH, [5, 5, 2, 2]);
+        ctx.fill();
+
+        // Completed foreground bar
+        if (item.done > 0) {
+          const isComplete = item.done >= item.planned;
+          ctx.fillStyle = isComplete ? "#10b981" : "#6366f1";
+          ctx.beginPath();
+          ctx.roundRect(
+            x,
+            doneY,
+            barW,
+            doneH,
+            isComplete ? [5, 5, 2, 2] : [2, 2, 2, 2]
+          );
+          ctx.fill();
+        }
+
+        // X-axis labels (Day #, Day of Week, and short date)
+        ctx.textAlign = "center";
+        ctx.textBaseline = "top";
+        ctx.fillStyle = state.hoveredDayIndex === i ? "#4f46e5" : "#334155";
+        ctx.font = "600 10px Inter, sans-serif";
+        ctx.fillText(`D${item.day} • ${item.weekdayShort}`, centerX, padTop + chartH + 6);
+
+        if (width > 420) {
+          ctx.fillStyle = "#94a3b8";
+          ctx.font = "400 9px Inter, sans-serif";
+          ctx.fillText(item.dateLabel, centerX, padTop + chartH + 20);
+        }
+      });
+
+      // Tooltip on hovered bar
+      if (state.hoveredDayIndex >= 0 && barHitRegions[state.hoveredDayIndex]) {
+        const hit = barHitRegions[state.hoveredDayIndex];
+        const label = `Day ${hit.item.day} (${hit.item.weekdayShort}, ${hit.item.dateLabel}): ${hit.item.done}/${hit.item.planned}m`;
+        ctx.font = "600 11px Inter, sans-serif";
+        const textW = ctx.measureText(label).width;
+        const boxW = textW + 18;
+        const boxH = 24;
+        let boxX = hit.x + hit.w / 2 - boxW / 2;
+        boxX = Math.max(padLeft, Math.min(width - padRight - boxW, boxX));
+        const boxY = 2;
+
+        ctx.fillStyle = "#0f172a";
+        ctx.beginPath();
+        ctx.roundRect(boxX, boxY, boxW, boxH, 6);
+        ctx.fill();
+
+        ctx.fillStyle = "#ffffff";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(label, boxX + boxW / 2, boxY + boxH / 2);
+      }
+    }
+
+    // Master refresh function
+    function refreshAll() {
+      updateStatsUI();
+      renderScheduleCards();
+      drawProgressCanvas();
+    }
+
+    // Event Listeners
+    document.addEventListener("DOMContentLoaded", () => {
+      loadState();
+
+      const startDateInput = document.getElementById("startDateInput");
+      startDateInput.value = state.startDate;
+
+      startDateInput.addEventListener("change", (e) => {
+        if (e.target.value) {
+          state.startDate = e.target.value;
+          saveState();
+          refreshAll();
+          showToast(`Schedule updated to start on ${formatDateFull(getDayDate(0))}`);
+        }
+      });
+
+      // Delegate checklist clicks, day completion, and notes
+      const scheduleGrid = document.getElementById("scheduleGrid");
+
+      scheduleGrid.addEventListener("change", (e) => {
+        if (e.target.matches("[data-task-id]")) {
+          const taskId = e.target.getAttribute("data-task-id");
+          state.completedTasks[taskId] = e.target.checked;
+          saveState();
+          refreshAll();
+        }
+      });
+
+      scheduleGrid.addEventListener("click", (e) => {
+        const completeBtn = e.target.closest("[data-complete-day]");
+        if (completeBtn) {
+          const dayNum = Number(completeBtn.getAttribute("data-complete-day"));
+          const dayObj = STUDY_PLAN.find((d) => d.day === dayNum);
+          if (dayObj) {
+            const allDone = dayObj.tasks.every((t) => state.completedTasks[t.id]);
+            dayObj.tasks.forEach((t) => {
+              state.completedTasks[t.id] = !allDone;
+            });
+            saveState();
+            refreshAll();
+            showToast(
+              !allDone ? `Day ${dayNum} marked complete!` : `Day ${dayNum} unmarked`,
+              !allDone ? "success" : "info"
+            );
+          }
+        }
+
+        const noteToggleBtn = e.target.closest("[data-toggle-note]");
+        if (noteToggleBtn) {
+          const dayNum = noteToggleBtn.getAttribute("data-toggle-note");
+          const box = document.getElementById(`note-box-${dayNum}`);
+          if (box) {
+            box.classList.toggle("hidden");
+            if (!box.classList.contains("hidden")) {
+              box.querySelector("textarea")?.focus();
+            }
+          }
+        }
+      });
+
+      scheduleGrid.addEventListener("input", (e) => {
+        if (e.target.matches("[data-note-input]")) {
+          const dayNum = e.target.getAttribute("data-note-input");
+          state.notes[dayNum] = e.target.value;
+          saveState();
+        }
+      });
+
+      // Filter buttons
+      document.querySelectorAll(".filter-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.filter = btn.getAttribute("data-filter");
+          document.querySelectorAll(".filter-btn").forEach((b) => {
+            b.classList.remove("bg-indigo-600", "text-white");
+            b.classList.add("text-slate-600");
+          });
+          btn.classList.add("bg-indigo-600", "text-white");
+          btn.classList.remove("text-slate-600");
+          renderScheduleCards();
+        });
+      });
+
+      // Canvas interactions (Hover & Click to scroll to day)
+      const canvas = document.getElementById("progressCanvas");
+      canvas.addEventListener("mousemove", (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const mouseX = e.clientX - rect.left;
+        const foundIdx = barHitRegions.findIndex(
+          (r) => mouseX >= r.x && mouseX <= r.x + r.w
+        );
+        if (foundIdx !== state.hoveredDayIndex) {
+          state.hoveredDayIndex = foundIdx;
+          drawProgressCanvas();
+        }
+      });
+
+      canvas.addEventListener("mouseleave", () => {
+        state.hoveredDayIndex = -1;
+        drawProgressCanvas();
+      });
+
+      canvas.addEventListener("click", (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const clickX = e.clientX - rect.left;
+        const hit = barHitRegions.find((r) => clickX >= r.x && clickX <= r.x + r.w);
+        if (hit) {
+          // Ensure "all" filter is active if card is hidden
+          const targetCard = document.getElementById(`day-card-${hit.day}`);
+          if (!targetCard) {
+            state.filter = "all";
+            document.querySelector('[data-filter="all"]').click();
+          }
+          setTimeout(() => {
+            const cardEl = document.getElementById(`day-card-${hit.day}`);
+            if (cardEl) {
+              cardEl.scrollIntoView({ behavior: "smooth", block: "center" });
+              cardEl.classList.add("ring-2", "ring-indigo-500");
+              setTimeout(() => cardEl.classList.remove("ring-2", "ring-indigo-500"), 1200);
+            }
+          }, 50);
+        }
+      });
+
+      // Copy Summary to Clipboard (using execCommand per sandbox compatibility)
+      document.getElementById("exportBtn").addEventListener("click", () => {
+        const stats = calculateStats();
+        const lines = [
+          `Exam AB-100 Study Progress (${stats.percent}% Complete — ${formatDuration(stats.doneMins)} / 11h 24m)`,
+          `Schedule: ${formatDateFull(getDayDate(0))} – ${formatDateFull(getDayDate(10))}`,
+          ""
+        ];
+
+        STUDY_PLAN.forEach((d, i) => {
+          const allDone = d.tasks.every((t) => state.completedTasks[t.id]);
+          const status = allDone ? "[x]" : "[ ]";
+          lines.push(`${status} Day ${d.day} (${formatDateShort(getDayDate(i))}): ${d.title}`);
+        });
+
+        const textarea = document.createElement("textarea");
+        textarea.value = lines.join("\n");
+        textarea.style.position = "fixed";
+        textarea.style.opacity = "0";
+        document.body.appendChild(textarea);
+        textarea.select();
+        try {
+          document.execCommand("copy");
+          showToast("Progress summary copied to clipboard!", "success");
+        } catch (err) {
+          showToast("Could not copy summary.", "info");
+        }
+        document.body.removeChild(textarea);
+      });
+
+      // Reset Modal Handlers
+      const resetModal = document.getElementById("resetModal");
+      document.getElementById("openResetModalBtn").addEventListener("click", () => {
+        resetModal.classList.remove("hidden");
+        resetModal.classList.add("flex");
+      });
+      document.getElementById("cancelResetBtn").addEventListener("click", () => {
+        resetModal.classList.add("hidden");
+        resetModal.classList.remove("flex");
+      });
+      document.getElementById("confirmResetBtn").addEventListener("click", () => {
+        state.completedTasks = {};
+        state.notes = {};
+        saveState();
+        refreshAll();
+        resetModal.classList.add("hidden");
+        resetModal.classList.remove("flex");
+        showToast("All study progress has been reset.");
+      });
+
+      // Responsive Canvas Resize
+      window.addEventListener("resize", drawProgressCanvas);
+
+      // Initial Render
+      refreshAll();
+    });
+  </script>
+</body>
+</html>
